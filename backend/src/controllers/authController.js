@@ -1,5 +1,6 @@
 
 const User = require("../models/User");
+const Session = require("../models/Session");
 const {
   generateAccessToken,
 } = require("../utils/tokenUtils");
@@ -296,10 +297,76 @@ const adminCheck = (req, res) => {
 };
 
 
+// POST /api/v1/auth/logout
+const logout = async (req, res, next) => {
+  try {
+    await Session.updateOne(
+      {
+        _id: req.session._id,
+        user: req.user._id,
+        revokedAt: null,
+      },
+      {
+        $set: {
+          revokedAt: new Date(),
+          revokedReason: "logout",
+        },
+      },
+      { runValidators: true }
+    );
+
+    res.set("Cache-Control", "no-store");
+
+    return res.status(200).json({
+      success: true,
+      message: "Logout successful",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// POST /api/v1/auth/logout-all
+const logoutAll = async (req, res, next) => {
+  try {
+    const now = new Date();
+
+    const result = await Session.updateMany(
+      {
+        user: req.user._id,
+        revokedAt: null,
+        expiresAt: { $gt: now },
+      },
+      {
+        $set: {
+          revokedAt: now,
+          revokedReason: "logout_all",
+        },
+      },
+      { runValidators: true }
+    );
+
+    res.set("Cache-Control", "no-store");
+
+    return res.status(200).json({
+      success: true,
+      message: "Logged out from all devices",
+      data: {
+        revokedSessions: result.modifiedCount,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+
 module.exports = {
   register,
   login,
   refresh,
   getMe,
   adminCheck,
+  logout,
+  logoutAll,
 };

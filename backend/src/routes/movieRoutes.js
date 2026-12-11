@@ -1,4 +1,3 @@
-
 const express = require("express");
 
 const {
@@ -7,9 +6,19 @@ const {
   createMovie,
   updateMovie,
   deleteMovie,
+  getPublishedMovies,
+  getPublishedMovieById,
 } = require("../controllers/movieController");
 
 const validate = require("../middleware/validate");
+
+const {
+  authenticate,
+} = require("../middleware/authMiddleware");
+
+const {
+  authorize,
+} = require("../middleware/roleMiddleware");
 
 const {
   createMovieSchema,
@@ -18,27 +27,48 @@ const {
 
 const router = express.Router();
 
-// Retrieve all non-deleted movies.
-router.get("/", getAllMovies);
+// Administrator catalogue.
+router.get(
+  "/admin",
+  authenticate,
+  authorize("admin"),
+  getAllMovies
+);
 
-// Retrieve a single non-deleted movie.
-router.get("/:id", getMovieById);
+router.get(
+  "/admin/:id",
+  authenticate,
+  authorize("admin"),
+  getMovieById
+);
 
-// Create a movie.
+// Public catalogue.
+router.get("/", getPublishedMovies);
+
+router.get("/:id", getPublishedMovieById);
+
+// Administrator movie management.
 router.post(
   "/",
+  authenticate,
+  authorize("admin"),
   validate(createMovieSchema),
   createMovie
 );
 
-// Update a movie.
 router.patch(
   "/:id",
+  authenticate,
+  authorize("admin"),
   validate(updateMovieSchema),
   updateMovie
 );
 
-// Soft-delete a movie.
-router.delete("/:id", deleteMovie);
+router.delete(
+  "/:id",
+  authenticate,
+  authorize("admin"),
+  deleteMovie
+);
 
 module.exports = router;

@@ -7,6 +7,8 @@ const {
   refresh,
   getMe,
   adminCheck,
+  logout,
+  logoutAll,
 } = require("../controllers/authController");
 
 const validate = require("../middleware/validate");
@@ -62,5 +64,9 @@ router.get(
   authorize("admin"),
   adminCheck
 );
+
+router.post("/logout", authenticate, logout);
+
+router.post("/logout-all", authenticate, logoutAll);
 
 module.exports = router;

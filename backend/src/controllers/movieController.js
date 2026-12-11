@@ -179,10 +179,68 @@ const deleteMovie = async (req, res, next) => {
   }
 };
 
+// GET /api/v1/movies
+const getPublishedMovies = async (req, res, next) => {
+  try {
+    const movies = await Movie.find({
+      isDeleted: { $ne: true },
+      isPublished: true,
+      isAvailable: true,
+    })
+      .select("-__v -isDeleted -deletedAt")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      count: movies.length,
+      data: movies,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// GET /api/v1/movies/:id
+const getPublishedMovieById = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid movie ID",
+      });
+    }
+
+    const movie = await Movie.findOne({
+      _id: id,
+      isDeleted: { $ne: true },
+      isPublished: true,
+      isAvailable: true,
+    }).select("-__v -isDeleted -deletedAt");
+
+    if (!movie) {
+      return res.status(404).json({
+        success: false,
+        message: "Movie not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: movie,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getAllMovies,
   getMovieById,
   createMovie,
   updateMovie,
   deleteMovie,
+  getPublishedMovies,
+  getPublishedMovieById,
 };

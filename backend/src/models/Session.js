@@ -43,6 +43,7 @@ const sessionSchema = new mongoose.Schema(
       type: String,
       enum: [
         "logout",
+        "logout_all",
         "token_reuse",
         "account_inactive",
         "security_action",

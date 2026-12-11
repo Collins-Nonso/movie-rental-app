@@ -1,5 +1,6 @@
 
 const User = require("../models/User");
+const Session = require("../models/Session");
 
 const {
   verifyAccessToken,
@@ -41,15 +42,28 @@ const authenticate = async (req, res, next) => {
     // Verify the token signature and claims.
     const decoded = verifyAccessToken(token);
 
+    // Require an expiration claim and a valid session ID.
+    if (
+      !decoded ||
+      typeof decoded !== "object" ||
+      !Number.isFinite(decoded.exp) ||
+      typeof decoded.sid !== "string" ||
+      !/^[0-9a-fA-F]{24}$/.test(decoded.sid)
+    ) {
+      res.set("WWW-Authenticate", 'Bearer error="invalid_token"');
+
+      return res.status(401).json({
+        success: false,
+        message: "Invalid access token",
+      });
+    }
+
     // Validate the user ID stored in the token.
     if (
       typeof decoded.sub !== "string" ||
       !/^[0-9a-fA-F]{24}$/.test(decoded.sub)
     ) {
-      res.set(
-        "WWW-Authenticate",
-        'Bearer error="invalid_token"'
-      );
+      res.set("WWW-Authenticate", 'Bearer error="invalid_token"');
 
       return res.status(401).json({
         success: false,
@@ -62,10 +76,7 @@ const authenticate = async (req, res, next) => {
 
     // Reject tokens belonging to nonexistent users.
     if (!user) {
-      res.set(
-        "WWW-Authenticate",
-        'Bearer error="invalid_token"'
-      );
+      res.set("WWW-Authenticate", 'Bearer error="invalid_token"');
 
       return res.status(401).json({
         success: false,
@@ -80,6 +91,25 @@ const authenticate = async (req, res, next) => {
         message: "Account is inactive",
       });
     }
+
+    // Verify that the associated session is still active.
+    const session = await Session.findOne({
+      _id: decoded.sid,
+      user: user._id,
+      revokedAt: null,
+      expiresAt: { $gt: new Date() },
+    }).select("_id user expiresAt");
+
+    if (!session) {
+      res.set("WWW-Authenticate", 'Bearer error="invalid_token"');
+
+      return res.status(401).json({
+        success: false,
+        message: "Session is expired or revoked",
+      });
+    }
+
+    req.session = session;
 
     // Attach the authenticated user to the request.
     req.user = user;
