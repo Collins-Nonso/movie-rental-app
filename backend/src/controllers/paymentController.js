@@ -1,0 +1,78 @@
+const {
+  initializeDeposit,
+  getPayment,
+} = require("../services/payments/paymentService");
+
+const handleError = (error, res, next) => {
+  if (
+    [400, 403, 404, 409, 502, 503].includes(
+      error.statusCode
+    )
+  ) {
+    return res.status(error.statusCode).json({
+      success: false,
+      message: error.message,
+
+      ...(error.reference
+        ? { reference: error.reference }
+        : {}),
+    });
+  }
+
+  next(error);
+};
+
+const deposit = async (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+
+  try {
+    const result = await initializeDeposit({
+      userId: req.user._id,
+      amountKobo: req.body.amountKobo,
+      provider: req.body.provider,
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Payment initialized successfully",
+      data: result,
+    });
+  } catch (error) {
+    handleError(error, res, next);
+  }
+};
+
+const getPaymentDetails = async (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+
+  try {
+    const { reference } = req.params;
+
+    if (!/^DEP-[a-fA-F0-9-]{36}$/.test(reference)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid payment reference",
+      });
+    }
+
+    const payment = await getPayment(
+      req.user._id,
+      reference
+    );
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        ...payment.toObject(),
+        amountNaira: payment.amountKobo / 100,
+      },
+    });
+  } catch (error) {
+    handleError(error, res, next);
+  }
+};
+
+module.exports = {
+  deposit,
+  getPaymentDetails,
+};

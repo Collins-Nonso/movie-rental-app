@@ -2,6 +2,7 @@
 const Invoice = require("./models/Invoice");
 const Wallet = require("./models/Wallet");
 const Transaction = require("./models/Transaction");
+const Payment = require("./models/Payment");
 
 const {
   expireRentals,
@@ -24,6 +25,9 @@ const startRentalExpirationJob = () => {
     if (running) return;
 
     running = true;
+
+    await Payment.init();
+    await Payment.createIndexes();
 
     try {
       const expired = await expireRentals();

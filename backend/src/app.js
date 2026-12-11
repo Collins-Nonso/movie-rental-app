@@ -8,6 +8,7 @@ const userRoutes = require("./routes/userRoutes");
 const walletRoutes = require("./routes/walletRoutes");
 const rentalRoutes = require("./routes/rentalRoutes");
 const invoiceRoutes = require("./routes/invoiceRoutes");
+const paymentRoutes = require("./routes/paymentRoutes");
 
 const app = express();
 
@@ -55,6 +56,8 @@ app.use("/api/v1/wallet", walletRoutes);
 app.use("/api/v1/rentals", rentalRoutes);
 
 app.use("/api/v1/invoices", invoiceRoutes);
+
+app.use("/api/v1/payments", paymentRoutes);
 
 // Handle unknown routes
 app.use((req, res) => {
