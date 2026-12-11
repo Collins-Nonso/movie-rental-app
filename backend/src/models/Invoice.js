@@ -81,6 +81,11 @@ const invoiceSchema = new mongoose.Schema(
   }
 );
 
+invoiceSchema.index({
+  user: 1,
+  createdAt: -1,
+});
+
 const Invoice = mongoose.model("Invoice", invoiceSchema);
 
 module.exports = Invoice;

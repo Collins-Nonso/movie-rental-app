@@ -67,19 +67,57 @@ const rentalSchema = new mongoose.Schema(
     // Current rental state.
     status: {
       type: String,
-      enum: [
-        "pending",
-        "active",
-        "expired",
-        "cancelled",
-      ],
+      enum: ["pending", "active", "expired", "cancelled"],
       default: "pending",
+    },
+
+    checkoutReference: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+      immutable: true,
+    },
+
+    movieTitle: {
+      type: String,
+      trim: true,
+      maxlength: 150,
     },
   },
   {
     timestamps: true,
+  },
+);
+
+rentalSchema.index(
+  { user: 1, checkoutReference: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      checkoutReference: { $type: "string" },
+    },
   }
 );
+
+rentalSchema.index(
+  { user: 1, movie: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      status: "active",
+    },
+  }
+);
+
+rentalSchema.index({
+  status: 1,
+  endDate: 1,
+});
+
+rentalSchema.index({
+  user: 1,
+  createdAt: -1,
+});
 
 const Rental = mongoose.model("Rental", rentalSchema);
 

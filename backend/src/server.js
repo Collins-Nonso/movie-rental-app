@@ -1,4 +1,13 @@
-﻿const dns = require("node:dns");
+﻿const Rental = require("./models/Rental");
+const Invoice = require("./models/Invoice");
+const Wallet = require("./models/Wallet");
+const Transaction = require("./models/Transaction");
+
+const {
+  expireRentals,
+} = require("./services/rentalService");
+
+const dns = require("node:dns");
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 require("dotenv").config();
@@ -8,10 +17,62 @@ const connectDB = require("./config/database");
 
 const PORT = process.env.PORT || 5000;
 
+const startRentalExpirationJob = () => {
+  let running = false;
+
+  const run = async () => {
+    if (running) return;
+
+    running = true;
+
+    try {
+      const expired = await expireRentals();
+
+      if (expired > 0) {
+        console.log(
+          `Rental expiration: ${expired} rentals expired`
+        );
+      }
+    } catch (error) {
+      console.error(
+        "Rental expiration job failed:",
+        error.message
+      );
+    } finally {
+      running = false;
+    }
+  };
+
+  void run();
+
+  const timer = setInterval(
+    run,
+    60 * 1000
+  );
+
+  timer.unref();
+
+  console.log(
+    "Rental expiration job started"
+  );
+};
+
 const startServer = async () => {
   try {
     // Connect to MongoDB before starting the server
     await connectDB();
+
+    await Wallet.init();
+    await Transaction.init();
+    await Rental.init();
+    await Invoice.init();
+
+    await Wallet.createIndexes();
+    await Transaction.createIndexes();
+    await Rental.createIndexes();
+    await Invoice.createIndexes();
+
+    startRentalExpirationJob();
 
     // Start the Express server
     app.listen(PORT, () => {
