@@ -4,6 +4,8 @@ const helmet = require("helmet");
 const morgan = require("morgan");
 const movieRoutes = require("./routes/movieRoutes");
 const authRoutes = require("./routes/authRoutes");
+const userRoutes = require("./routes/userRoutes");
+const walletRoutes = require("./routes/walletRoutes");
 
 const app = express();
 
@@ -43,6 +45,10 @@ app.use("/api/v1/movies", movieRoutes);
 
 // Authentication routes
 app.use("/api/v1/auth", authRoutes);
+
+app.use("/api/v1/users", userRoutes);
+
+app.use("/api/v1/wallet", walletRoutes);
 
 // Handle unknown routes
 app.use((req, res) => {

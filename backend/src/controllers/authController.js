@@ -1,6 +1,10 @@
 
 const User = require("../models/User");
 const Session = require("../models/Session");
+const mongoose = require("mongoose");
+const {
+  ensureCustomerWallet,
+} = require("../services/walletService");
 const {
   generateAccessToken,
 } = require("../utils/tokenUtils");
@@ -51,13 +55,7 @@ const buildTokenResponse = (user, session) => {
 // Register a new customer.
 const register = async (req, res, next) => {
   try {
-    const {
-      firstName,
-      lastName,
-      email,
-      phone,
-      password,
-    } = req.body;
+    const { firstName, lastName, email, phone, password } = req.body;
 
     // Check whether the email is already registered.
     const existingUser = await User.findOne({ email });
@@ -70,13 +68,28 @@ const register = async (req, res, next) => {
     }
 
     // Create a customer account.
-    const user = await User.create({
-      firstName,
-      lastName,
-      email,
-      phone,
-      password,
-      role: "customer",
+    const user = await mongoose.connection.transaction(async (dbSession) => {
+      const [newUser] = await User.create(
+        [
+          {
+            firstName,
+            lastName,
+            email,
+            phone,
+            password,
+            role: "customer",
+          },
+        ],
+        {
+          session: dbSession,
+        },
+      );
+
+      const wallet = await ensureCustomerWallet(newUser._id, dbSession);
+
+      newUser.wallet = wallet._id;
+
+      return newUser;
     });
 
     // Return only permitted user information.
