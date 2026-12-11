@@ -1,0 +1,35 @@
+
+/**
+ * Restrict access to users with permitted roles.
+ *
+ * @param {...string} allowedRoles
+ */
+const authorize = (...allowedRoles) => {
+  return (req, res, next) => {
+    // Ensure authentication has already occurred.
+    if (!req.user) {
+      res.set("WWW-Authenticate", "Bearer");
+
+      return res.status(401).json({
+        success: false,
+        message: "Authentication is required",
+      });
+    }
+
+    // Check the user's current role.
+    if (!allowedRoles.includes(req.user.role)) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "You do not have permission to access this resource",
+      });
+    }
+
+    // User has the required permission.
+    next();
+  };
+};
+
+module.exports = {
+  authorize,
+};

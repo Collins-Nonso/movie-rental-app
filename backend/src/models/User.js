@@ -1,7 +1,7 @@
 
 const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
 
-// Define the structure and rules for a user document.
 const userSchema = new mongoose.Schema(
   {
     firstName: {
@@ -20,7 +20,7 @@ const userSchema = new mongoose.Schema(
 
     email: {
       type: String,
-      required: [true, "Email address is required"],
+      required: [true, "Email is required"],
       unique: true,
       lowercase: true,
       trim: true,
@@ -29,6 +29,7 @@ const userSchema = new mongoose.Schema(
     phone: {
       type: String,
       trim: true,
+      default: null,
     },
 
     password: {
@@ -57,10 +58,37 @@ const userSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+
+    toJSON: {
+      transform: function (doc, ret) {
+        delete ret.password;
+        delete ret.__v;
+        return ret;
+      },
+    },
   }
 );
 
-// Create a reusable User model.
+// Hash the password before saving a user.
+userSchema.pre("save", async function () {
+  if (!this.isModified("password")) {
+    return;
+  }
+
+  if (Buffer.byteLength(this.password, "utf8") > 72) {
+    throw new Error("Password exceeds bcrypt's 72-byte limit");
+  }
+
+  this.password = await bcrypt.hash(this.password, 12);
+});
+
+// Compare a supplied password with the stored hash.
+userSchema.methods.comparePassword = async function (
+  candidatePassword
+) {
+  return bcrypt.compare(candidatePassword, this.password);
+};
+
 const User = mongoose.model("User", userSchema);
 
 module.exports = User;
