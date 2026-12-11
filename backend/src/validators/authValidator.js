@@ -57,7 +57,22 @@ const loginSchema = Joi.object({
 }).required();
 
 
+// Validation schema for refresh token requests.
+const refreshSchema = Joi.object({
+  refreshToken: Joi.string()
+    .length(64)
+    .pattern(/^[0-9a-f]{64}$/)
+    .required()
+    .messages({
+      "string.length": "Invalid refresh token format",
+      "string.pattern.base": "Invalid refresh token format",
+      "any.required": "Refresh token is required",
+    }),
+}).required();
+
+
 module.exports = {
   registerSchema,
   loginSchema,
+  refreshSchema,
 };

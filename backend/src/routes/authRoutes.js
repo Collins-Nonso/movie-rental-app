@@ -4,6 +4,7 @@ const express = require("express");
 const {
   register,
   login,
+  refresh,
   getMe,
   adminCheck,
 } = require("../controllers/authController");
@@ -21,6 +22,7 @@ const {
 const {
   registerSchema,
   loginSchema,
+  refreshSchema,
 } = require("../validators/authValidator");
 
 const router = express.Router();
@@ -37,6 +39,13 @@ router.post(
   "/login",
   validate(loginSchema),
   login
+);
+
+// Refresh-token authenticated endpoint.
+router.post(
+  "/refresh",
+  validate(refreshSchema),
+  refresh
 );
 
 // Protected: Retrieve the authenticated user's profile.

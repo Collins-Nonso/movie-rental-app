@@ -4,6 +4,48 @@ const {
   generateAccessToken,
 } = require("../utils/tokenUtils");
 
+const {
+  createSession,
+  rotateRefreshToken,
+  revokeSession,
+} = require("../services/sessionService");
+
+// const jwtConfig = require("../config/jwt");
+const jwt = require("jsonwebtoken");
+
+
+// Return only permitted user information.
+const serializeUser = (user) => ({
+  id: user._id,
+  firstName: user.firstName,
+  lastName: user.lastName,
+  email: user.email,
+  phone: user.phone,
+  role: user.role,
+  isActive: user.isActive,
+  wallet: user.wallet,
+});
+
+// Build a consistent authentication response.
+const buildTokenResponse = (user, session) => {
+  const accessToken = generateAccessToken(
+    user,
+    session.sessionId
+  );
+
+  const decoded = jwt.decode(accessToken);
+
+  return {
+    accessToken,
+    refreshToken: session.refreshToken,
+    tokenType: "Bearer",
+    expiresIn: decoded.exp - decoded.iat,
+    sessionExpiresAt: session.expiresAt,
+    user: serializeUser(user),
+  };
+};
+
+
 // POST /api/v1/auth/register
 // Register a new customer.
 const register = async (req, res, next) => {
@@ -66,17 +108,18 @@ const register = async (req, res, next) => {
 };
 
 
+
 // POST /api/v1/auth/login
-// Authenticate an existing user.
+// Authenticate a user and create a session.
 const login = async (req, res, next) => {
+  let session;
+
   try {
     const { email, password } = req.body;
 
-    // Find the user and explicitly retrieve the password hash.
     const user = await User.findOne({ email })
       .select("+password");
 
-    // Reject nonexistent accounts.
     if (!user) {
       return res.status(401).json({
         success: false,
@@ -84,11 +127,9 @@ const login = async (req, res, next) => {
       });
     }
 
-    // Compare the supplied password with the stored hash.
     const isPasswordValid =
       await user.comparePassword(password);
 
-    // Reject incorrect passwords.
     if (!isPasswordValid) {
       return res.status(401).json({
         success: false,
@@ -96,7 +137,6 @@ const login = async (req, res, next) => {
       });
     }
 
-    // Prevent inactive accounts from logging in.
     if (!user.isActive) {
       return res.status(403).json({
         success: false,
@@ -104,35 +144,107 @@ const login = async (req, res, next) => {
       });
     }
 
-    // Generate a signed JWT access token.
-    const accessToken = generateAccessToken(user);
+    // Create a persistent authentication session.
+    session = await createSession(
+      user._id,
+      req.get("User-Agent") || null
+    );
 
-    // Prevent caching of authentication responses.
+    // Generate the authentication response.
+    const tokenData = buildTokenResponse(
+      user,
+      session
+    );
+
+    // Prevent caching of sensitive credentials.
     res.set("Cache-Control", "no-store");
 
-    // Return the token and permitted user information.
     return res.status(200).json({
       success: true,
       message: "Login successful",
-      data: {
-        accessToken,
-        tokenType: "Bearer",
-        user: {
-          id: user._id,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          email: user.email,
-          phone: user.phone,
-          role: user.role,
-          isActive: user.isActive,
-          wallet: user.wallet,
-        },
-      },
+      data: tokenData,
     });
   } catch (error) {
+    // Revoke an orphaned session if login fails
+    // after the session has been created.
+    if (session?.sessionId) {
+      try {
+        await revokeSession(
+          session.sessionId,
+          "security_action"
+        );
+      } catch (cleanupError) {
+        console.error(
+          "Login session cleanup failed"
+        );
+      }
+    }
+
     next(error);
   }
 };
+
+
+
+// POST /api/v1/auth/refresh
+// Rotate a refresh token and issue a new token pair.
+const refresh = async (req, res, next) => {
+  let session;
+
+  try {
+    const { refreshToken } = req.body;
+
+    // Validate and rotate the refresh token.
+    session = await rotateRefreshToken(
+      refreshToken
+    );
+
+    // Generate a new access token linked
+    // to the existing session.
+    const tokenData = buildTokenResponse(
+      session.user,
+      session
+    );
+
+    res.set("Cache-Control", "no-store");
+
+    return res.status(200).json({
+      success: true,
+      message: "Token refreshed successfully",
+      data: tokenData,
+    });
+  } catch (error) {
+    // If rotation succeeded but token issuance
+    // failed, revoke the affected session.
+    if (session?.sessionId) {
+      try {
+        await revokeSession(
+          session.sessionId,
+          "security_action"
+        );
+      } catch (cleanupError) {
+        console.error(
+          "Refresh session cleanup failed"
+        );
+      }
+    }
+
+    if (
+      error.statusCode === 401 ||
+      error.statusCode === 403
+    ) {
+      res.set("Cache-Control", "no-store");
+
+      return res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
+    next(error);
+  }
+};
+
 
 // GET /api/v1/auth/me
 // Retrieve the currently authenticated user's profile.
@@ -187,6 +299,7 @@ const adminCheck = (req, res) => {
 module.exports = {
   register,
   login,
+  refresh,
   getMe,
   adminCheck,
 };

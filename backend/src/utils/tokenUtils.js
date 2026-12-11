@@ -3,10 +3,20 @@ const jwt = require("jsonwebtoken");
 const jwtConfig = require("../config/jwt");
 
 // Generate a signed access token.
-const generateAccessToken = (user) => {
+const generateAccessToken = (user, sessionId) => {
+  if (
+    typeof sessionId !== "string" ||
+    !/^[0-9a-fA-F]{24}$/.test(sessionId)
+  ) {
+    throw new Error(
+      "A valid session ID is required"
+    );
+  }
+
   return jwt.sign(
     {
       role: user.role,
+      sid: sessionId,
     },
     jwtConfig.accessSecret,
     {
