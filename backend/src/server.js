@@ -3,6 +3,7 @@ const Invoice = require("./models/Invoice");
 const Wallet = require("./models/Wallet");
 const Transaction = require("./models/Transaction");
 const Payment = require("./models/Payment");
+const Withdrawal = require("./models/Withdrawal");
 
 const {
   expireRentals,
@@ -75,6 +76,9 @@ const startServer = async () => {
     await Transaction.createIndexes();
     await Rental.createIndexes();
     await Invoice.createIndexes();
+
+    await Withdrawal.init();
+    await Withdrawal.createIndexes();
 
     startRentalExpirationJob();
 
