@@ -10,6 +10,11 @@ const {
   getPaymentProvider,
 } = require("./paymentProvider");
 
+const {
+  validateVerifiedPayment,
+  settleVerifiedDeposit,
+} = require("./settlementService");
+
 const createError = (message, statusCode) => {
   const error = new Error(message);
   error.statusCode = statusCode;
@@ -145,8 +150,107 @@ const getPayment = async (userId, reference) => {
   return payment;
 };
 
+const verifyDeposit = async ({
+  reference,
+  userId = null,
+}) => {
+  const filter = {
+    reference,
+    provider: "OPay",
+    environment: config.environment,
+    type: "deposit",
+  };
+
+  if (userId) {
+    filter.user = userId;
+  }
+
+  const payment = await Payment.findOne(filter);
+
+  if (!payment) {
+    throw createError("Payment not found", 404);
+  }
+
+  if (
+    payment.status === "successful" &&
+    payment.transaction &&
+    payment.settledAt
+  ) {
+    return {
+      payment,
+      replayed: true,
+    };
+  }
+
+  if (payment.status === "initializing") {
+    throw createError(
+      "Payment initialization is in progress",
+      409
+    );
+  }
+
+  const gateway = getPaymentProvider(
+    payment.provider
+  );
+
+  // External network request stays outside
+  // the MongoDB transaction.
+  const verified = await gateway.queryPaymentStatus(
+    payment.reference
+  );
+
+  validateVerifiedPayment(payment, verified);
+
+  if (verified.providerStatus === "SUCCESS") {
+    return settleVerifiedDeposit({
+      paymentId: payment._id,
+      verified,
+    });
+  }
+
+  const statusMap = {
+    INITIAL: "pending",
+    PENDING: "pending",
+    FAIL: "failed",
+    CLOSE: "cancelled",
+  };
+
+  const updated = await Payment.findOneAndUpdate(
+    {
+      _id: payment._id,
+      status: {
+        $in: ["pending", "unknown"],
+      },
+      transaction: null,
+      settledAt: null,
+    },
+    {
+      $set: {
+        status: statusMap[verified.providerStatus],
+        providerReference:
+          verified.providerReference,
+        providerStatus:
+          verified.providerStatus,
+        verifiedAt: new Date(),
+      },
+    },
+    {
+      returnDocument: "after",
+      runValidators: true,
+    }
+  );
+
+  return {
+    payment:
+      updated ||
+      await Payment.findById(payment._id),
+    replayed: false,
+  };
+};
+
 module.exports = {
   initializeDeposit,
   getPayment,
   generatePaymentReference,
+  verifyDeposit,
 };

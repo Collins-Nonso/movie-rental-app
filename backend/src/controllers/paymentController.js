@@ -1,6 +1,7 @@
 const {
   initializeDeposit,
   getPayment,
+  verifyDeposit,
 } = require("../services/payments/paymentService");
 
 const handleError = (error, res, next) => {
@@ -72,7 +73,53 @@ const getPaymentDetails = async (req, res, next) => {
   }
 };
 
+const verifyPayment = async (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+
+  try {
+    const { reference } = req.params;
+
+    if (!/^DEP-[a-fA-F0-9-]{36}$/.test(reference)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid payment reference",
+      });
+    }
+
+    const result = await verifyDeposit({
+      reference,
+      userId: req.user._id,
+    });
+
+    const payment = result.payment;
+
+    return res.status(200).json({
+      success: true,
+      message:
+        payment.status === "successful"
+          ? "Payment verified and settled"
+          : "Payment status retrieved",
+
+      data: {
+        reference: payment.reference,
+        provider: payment.provider,
+        status: payment.status,
+        providerStatus: payment.providerStatus,
+        amountKobo: payment.amountKobo,
+        amountNaira: payment.amountKobo / 100,
+        currency: payment.currency,
+        transaction: payment.transaction,
+        settledAt: payment.settledAt,
+        replayed: result.replayed,
+      },
+    });
+  } catch (error) {
+    handleError(error, res, next);
+  }
+};
+
 module.exports = {
   deposit,
   getPaymentDetails,
+  verifyPayment,
 };

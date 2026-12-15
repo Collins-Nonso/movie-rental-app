@@ -9,6 +9,7 @@ const walletRoutes = require("./routes/walletRoutes");
 const rentalRoutes = require("./routes/rentalRoutes");
 const invoiceRoutes = require("./routes/invoiceRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
+const webhookRoutes = require("./routes/webhookRoutes");
 
 const app = express();
 
@@ -58,6 +59,22 @@ app.use("/api/v1/rentals", rentalRoutes);
 app.use("/api/v1/invoices", invoiceRoutes);
 
 app.use("/api/v1/payments", paymentRoutes);
+
+app.use("/api/v1/webhooks", webhookRoutes);
+
+if (process.env.NODE_ENV === "development") {
+  app.get("/payment/return", (req, res) => {
+    res.send(
+      "Checkout completed. Verify payment status."
+    );
+  });
+
+  app.get("/payment/cancel", (req, res) => {
+    res.send(
+      "Checkout cancelled. Check payment status."
+    );
+  });
+}
 
 // Handle unknown routes
 app.use((req, res) => {

@@ -1,8 +1,8 @@
 const express = require("express");
-
 const {
   deposit,
   getPaymentDetails,
+  verifyPayment,
 } = require("../controllers/paymentController");
 
 const {
@@ -35,6 +35,11 @@ router.post(
 router.get(
   "/:reference",
   getPaymentDetails
+);
+
+router.post(
+  "/:reference/verify",
+  verifyPayment
 );
 
 module.exports = router;

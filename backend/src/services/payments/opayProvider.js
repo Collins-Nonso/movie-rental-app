@@ -188,8 +188,45 @@ const initializeDeposit = async (options) => {
   };
 };
 
+const queryPaymentStatus = async (reference) => {
+  const data = await request(
+    "/api/v1/international/cashier/status",
+    {
+      country: "NG",
+      reference,
+    },
+    "signature"
+  );
+
+  if (
+    data.reference !== reference ||
+    typeof data.orderNo !== "string" ||
+    !data.orderNo ||
+    !Number.isSafeInteger(data.amount?.total) ||
+    data.amount.total <= 0 ||
+    data.amount?.currency !== "NGN" ||
+    !["INITIAL", "PENDING", "SUCCESS", "FAIL", "CLOSE"]
+      .includes(data.status)
+  ) {
+    throw createError(
+      "Invalid OPay verification response",
+      502
+    );
+  }
+
+  return {
+    reference: data.reference,
+    providerReference: data.orderNo,
+    amountKobo: data.amount.total,
+    currency: data.amount.currency,
+    providerStatus: data.status,
+    isVoided: data.isVoided === true,
+  };
+};
+
 module.exports = {
   initializeDeposit,
   generateSignature,
   buildCashierPayload,
+  queryPaymentStatus,
 };
