@@ -1,9 +1,15 @@
-﻿const Rental = require("./models/Rental");
+﻿require("dotenv").config();
+const Rental = require("./models/Rental");
 const Invoice = require("./models/Invoice");
 const Wallet = require("./models/Wallet");
 const Transaction = require("./models/Transaction");
 const Payment = require("./models/Payment");
 const Withdrawal = require("./models/Withdrawal");
+const {
+  startPayoutReconciliationJob,
+} = require(
+  "./services/payments/payoutReconciliationJob"
+);
 
 const {
   expireRentals,
@@ -11,8 +17,6 @@ const {
 
 const dns = require("node:dns");
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
-
-require("dotenv").config();
 
 const app = require("./app");
 const connectDB = require("./config/database");
@@ -81,6 +85,8 @@ const startServer = async () => {
     await Withdrawal.createIndexes();
 
     startRentalExpirationJob();
+
+    startPayoutReconciliationJob();
 
     // Start the Express server
     app.listen(PORT, () => {
