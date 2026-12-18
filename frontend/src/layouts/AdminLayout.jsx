@@ -1,0 +1,73 @@
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { LayoutDashboard, UserCircle, Menu, X, LogOut, ChevronRight, ShieldCheck } from 'lucide-react';
+import toast from 'react-hot-toast';
+import Brand from '../components/Brand.jsx';
+import { useAuth } from '../auth/AuthProvider.jsx';
+import { fullName, initials } from '../utils/format.js';
+
+const navigation = [
+  { path: '/admin/dashboard', label: 'Overview', Icon: LayoutDashboard },
+  { path: '/admin/account', label: 'My account', Icon: UserCircle },
+];
+
+export default function AdminLayout() {
+  const { user, signOut } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => { setOpen(false); }, [location.pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const close = event => { if (event.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [open]);
+
+  async function logout() {
+    setBusy(true);
+    const revoked = await signOut();
+    revoked ? toast.success('Signed out.') : toast.error('Signed out locally. Server logout could not be confirmed.');
+    navigate('/login', { replace: true });
+  }
+
+  return <div className="workspace">
+    {open && <button className="sidebar-overlay" aria-label="Close navigation" onClick={() => setOpen(false)} />}
+    <aside className={`sidebar ${open ? 'is-open' : ''}`} aria-label="Admin navigation">
+      <div className="sidebar-brand">
+        <Link to="/admin/dashboard" aria-label="Movie Rental overview"><Brand dark /></Link>
+        <button className="mobile-close icon-button" aria-label="Close navigation" onClick={() => setOpen(false)}><X size={20} /></button>
+      </div>
+      <div className="nav-group-label">Workspace</div>
+      <nav>
+        {navigation.map(({ path, label, Icon }) =>
+          <NavLink key={path} to={path} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            <Icon size={19} /><span>{label}</span>
+          </NavLink>
+        )}
+      </nav>
+      <div className="sidebar-bottom">
+        <div className="sidebar-role"><ShieldCheck size={17} /><span>Administrator access</span></div>
+        <button className="nav-link signout" onClick={logout} disabled={busy}>
+          <LogOut size={19} /><span>{busy ? 'Signing out…' : 'Sign out'}</span>
+        </button>
+      </div>
+    </aside>
+    <div className="workspace-main">
+      <header className="topbar">
+        <div className="topbar-left">
+          <button className="menu-toggle icon-button" aria-label="Open navigation" aria-expanded={open} onClick={() => setOpen(true)}><Menu size={24} /></button>
+          <span className="breadcrumb-root">Workspace</span><ChevronRight size={15} className="breadcrumb-arrow" />
+          <span className="breadcrumb-current">{location.pathname.endsWith('/account') ? 'My account' : 'Overview'}</span>
+        </div>
+        <Link to="/admin/account" className="user-chip">
+          <span className="avatar">{initials(user)}</span>
+          <span className="user-chip-text"><strong>{fullName(user)}</strong><small>Administrator</small></span>
+        </Link>
+      </header>
+      <main className="main-content"><Outlet /></main>
+    </div>
+  </div>;
+}
