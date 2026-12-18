@@ -6,8 +6,8 @@ const Wallet = require("../../models/Wallet");
 const config = require("../../config/payment");
 
 const {
-  creditWallet,
-} = require("../transactionService");
+    creditExistingObligation
+} = require("./obligationCreditService");
 
 const createError = (message, statusCode) => {
   const error = new Error(message);
@@ -100,7 +100,9 @@ const settleVerifiedDeposit = async ({
         _id: payment.wallet,
         user: payment.user,
         currency: payment.currency,
-        status: "active",
+        status: {
+          $in: ["active", "suspended"],
+        },
       }).session(dbSession);
 
       if (!wallet) {
@@ -141,9 +143,10 @@ const settleVerifiedDeposit = async ({
         );
       }
 
-      const result = await creditWallet(
+      const result = await creditExistingObligation(
         {
           userId: payment.user,
+          walletId: payment.wallet,
           amountKobo: payment.amountKobo,
           type: "deposit",
           reference: payment.reference,

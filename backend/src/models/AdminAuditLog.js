@@ -15,6 +15,10 @@ const adminAuditLogSchema = new mongoose.Schema(
         "CUSTOMER_SUSPENDED",
         "CUSTOMER_REACTIVATED",
         "CUSTOMER_SESSIONS_REVOKED",
+        "WALLET_SUSPENDED",
+        "WALLET_REACTIVATED",
+        "DEPOSIT_VERIFICATION_REQUESTED",
+        "WITHDRAWAL_VERIFICATION_REQUESTED",
       ],
       required: true,
       immutable: true,
@@ -22,7 +26,7 @@ const adminAuditLogSchema = new mongoose.Schema(
 
     targetType: {
       type: String,
-      enum: ["User"],
+      enum: ["User", "Wallet", "Payment", "Withdrawal"],
       required: true,
       immutable: true,
     },
@@ -70,7 +74,7 @@ const adminAuditLogSchema = new mongoose.Schema(
     },
 
     versionKey: false,
-  }
+  },
 );
 
 adminAuditLogSchema.index({

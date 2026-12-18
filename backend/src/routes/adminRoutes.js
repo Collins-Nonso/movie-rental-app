@@ -23,6 +23,8 @@ const {
   revokeSessionsSchema,
 } = require("../validators/adminValidator");
 
+const adminBusinessRoutes = require("./adminBusinessRoutes");
+
 const router = express.Router();
 
 router.use(
@@ -65,5 +67,7 @@ router.post(
   validate(revokeSessionsSchema),
   customerController.revokeCustomerSessions
 );
+
+router.use(adminBusinessRoutes);
 
 module.exports = router;

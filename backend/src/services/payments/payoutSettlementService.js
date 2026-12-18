@@ -6,8 +6,8 @@ const Wallet = require("../../models/Wallet");
 const config = require("../../config/withdrawal");
 
 const {
-  creditWallet,
-} = require("../transactionService");
+    creditExistingObligation
+} = require("./obligationCreditService");
 
 const createError = (message, statusCode) => {
   const error = new Error(message);
@@ -151,9 +151,10 @@ const applyVerifiedPayout = async ({
         );
       }
 
-      const result = await creditWallet(
+      const result = await creditExistingObligation(
         {
           userId: withdrawal.user,
+          walletId: withdrawal.wallet,
           amountKobo: withdrawal.amountKobo,
           type: "refund",
           reference: `REV-${withdrawal.reference}`,
