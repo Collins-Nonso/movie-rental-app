@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, UserCircle, Menu, X, LogOut, ChevronRight, ShieldCheck } from 'lucide-react';
+import { LayoutDashboard, UserCircle, Menu, X, LogOut, ChevronRight, ShieldCheck, Film, Users, Wallet, ArrowLeftRight } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Brand from '../components/Brand.jsx';
 import { useAuth } from '../auth/AuthProvider.jsx';
@@ -8,6 +8,10 @@ import { fullName, initials } from '../utils/format.js';
 
 const navigation = [
   { path: '/admin/dashboard', label: 'Overview', Icon: LayoutDashboard },
+  { path: '/admin/movies', label: 'Movies', Icon: Film },
+  { path: '/admin/customers', label: 'Customers', Icon: Users },
+  { path: '/admin/wallets', label: 'Wallets', Icon: Wallet },
+  { path: '/admin/transactions', label: 'Transactions', Icon: ArrowLeftRight },
   { path: '/admin/account', label: 'My account', Icon: UserCircle },
 ];
 
@@ -60,7 +64,7 @@ export default function AdminLayout() {
         <div className="topbar-left">
           <button className="menu-toggle icon-button" aria-label="Open navigation" aria-expanded={open} onClick={() => setOpen(true)}><Menu size={24} /></button>
           <span className="breadcrumb-root">Workspace</span><ChevronRight size={15} className="breadcrumb-arrow" />
-          <span className="breadcrumb-current">{location.pathname.endsWith('/account') ? 'My account' : 'Overview'}</span>
+          <span className="breadcrumb-current">{navigation.find(item => location.pathname === item.path)?.label || 'Overview'}</span>
         </div>
         <Link to="/admin/account" className="user-chip">
           <span className="avatar">{initials(user)}</span>

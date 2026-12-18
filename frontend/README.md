@@ -1,70 +1,138 @@
-# Movie Rental frontend — Lessons 41–43
+# Movie Rental frontend — Lessons 41–46
 
-React 19, React Router 7, Vite 8, Tailwind CSS 4, Axios, Recharts, Lucide React, React Hot Toast and Playwright. Source is ESM JavaScript and JSX. This is a frontend-only module for the existing Express/Mongoose API. No backend credentials are included.
+React 19, React Router 7, Vite 8, Tailwind CSS 4, Axios, Recharts, Lucide React, React Hot Toast and Playwright. The package extends the existing Express/Mongoose app without backend changes or additional dependencies. No credentials or database data are included.
 
-## Windows PowerShell quick start
+## Upgrade from Lessons 41–43 (Windows PowerShell)
 
-From the repository root, make sure the existing frontend directory only contains placeholder files before copying the supplied frontend folder. If it already contains actual source or a package.json, back it up and merge deliberately instead of overwriting it.
+Starting checkpoint supplied by the learner: commit 5da8508. Stop the frontend dev server, download the ZIP, then from the repository root:
+
+```powershell
+cd C:\Users\Collins\Documents\Projects\movie-rental-app
+git status
+$zip = Join-Path $HOME "Downloads\Movie-Rental-Lessons-44-46.zip"
+$stage = Join-Path $env:TEMP ("movie-rental-44-46-" + [guid]::NewGuid())
+Expand-Archive -LiteralPath $zip -DestinationPath $stage
+powershell -NoProfile -ExecutionPolicy Bypass -File "$stage\Apply-Lessons44-46.ps1" -ProjectRoot (Get-Location).Path
+```
+
+The installer checks for a clean Git tree and verifies the changed files against the original Lessons 41–43 source (ignoring CRLF differences). It copies only the files in the update manifest, leaving backend files, dependencies, local .env, and other frontend files untouched. If it detects custom edits, it stops before copying; merge the corresponding full files from the archive manually. The archive also contains the complete frontend source for reference.
+
+## Install and test
 
 ```powershell
 cd C:\Users\Collins\Documents\Projects\movie-rental-app\frontend
-npm ci
-npm test
-npm run build
-npx playwright install chromium
-npm run test:e2e
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-Frontend.ps1
 ```
 
-Start the existing backend in its own terminal:
+This runs npm ci, all unit tests, the production build, Chromium installation, all browser tests and production dependency audit. Browser tests intercept the API; they never contact Atlas or OPay. Existing browser tests run on port 5174.
+
+Start the backend in one terminal:
 
 ```powershell
 cd C:\Users\Collins\Documents\Projects\movie-rental-app\backend
 npm run dev
 ```
 
-Start the frontend in another terminal:
+Start the frontend in another:
 
 ```powershell
 cd C:\Users\Collins\Documents\Projects\movie-rental-app\frontend
 npm run dev
 ```
 
-Open http://localhost:5173. Vite forwards /api requests to http://localhost:5000. You do not need an additional .env file for local development.
+Open http://localhost:5173. Vite forwards /api to http://localhost:5000. Existing local proxy settings are unchanged.
 
-## API contract
+## Pages and routes
 
-| Method | Path (relative to /api/v1) | Purpose |
+| Route | Purpose |
+|---|---|
+| /login | Administrator/customer login |
+| /register | Public customer registration |
+| /admin/dashboard | Existing admin dashboard |
+| /admin/movies | Search, filter, create, edit, publish, archive |
+| /admin/customers | Server search/filter, detail, suspend/reactivate, revoke sessions |
+| /admin/wallets | Server status filter, balances, suspend/reactivate |
+| /admin/transactions | Reference search, type/status filters, read-only details |
+| /admin/account | Admin profile |
+| /customer | Customer account and wallet balance |
+
+All management routes are under the existing admin role guard. Monetary values are stored in kobo and shown in naira. A decimal price field is converted using integer digit arithmetic. Server-side validation is authoritative. No direct wallet credit/debit, balance modification, transaction editing, wallet closure, reconciliation or gateway calls are exposed in this batch.
+
+## Backend contract
+
+Endpoints are relative to /api/v1. The API routes were taken from your earlier backend test outputs. The client supports the two observed list shapes (data array for movies/customers, data.items for business resources) and both top-level and nested pagination metadata.
+
+| Method | Path | Body/query |
 |---|---|---|
-| POST | /auth/login | email, password -> accessToken, refreshToken, user |
-| POST | /auth/register | firstName, lastName, email, optional phone, password, confirmPassword |
-| GET | /auth/me | Verify authenticated profile |
-| POST | /auth/refresh | refreshToken -> rotated accessToken and refreshToken |
-| POST | /auth/logout | Bearer access token, no body |
-| GET | /admin/dashboard | Admin dashboard metrics and recent activity |
-| GET | /admin/dashboard/customer-growth?months=12 | Monthly customer growth |
-| GET | /wallet/balance | Customer wallet summary |
+| GET | /movies/admin | Existing active admin catalogue; search and visibility filtering are client-side |
+| GET | /movies/admin/:id | Movie details |
+| POST | /movies | Allowed movie fields; price in kobo |
+| PATCH | /movies/:id | Allowed movie fields; boolean publication/availability |
+| DELETE | /movies/:id | Soft archive |
+| GET | /admin/customers | search, status, page, limit |
+| GET | /admin/customers/:id | Details |
+| PATCH | /admin/customers/:id/status | isActive, reason |
+| POST | /admin/customers/:id/revoke-sessions | reason |
+| GET | /admin/wallets | status, page, limit |
+| GET | /admin/wallets/:id | Details |
+| PATCH | /admin/wallets/:id/status | status (active/suspended), reason |
+| GET | /admin/transactions | search, type, status, page, limit |
+| GET | /admin/transactions/:id | Read-only details |
 
-The API must return its existing success/data envelopes. The frontend shows kobo-denominated amounts in NGN and dates in Africa/Lagos time. Reports use existing server-defined totals, not frontend-calculated revenue or fabricated fallback data.
+The list/pagination and detail rendering is defensive: when optional data is omitted, it displays a dash, not a fabricated zero. Transaction reference search is sent as the search query parameter; verify this against your running backend. Wallets are filtered by status rather than assuming an undocumented search parameter. The frontend does not fetch or embed poster URLs in the admin table; the poster URL is editable metadata.
 
-## Session behavior
+## Live API smoke tests
 
-Access and refresh tokens are stored in memory, never localStorage or sessionStorage. Reloading the page or opening a new tab requires signing in again. Concurrent expired-token GET requests share one refresh; financial writes are not automatically retried. Server logout is requested; if the request fails, the UI clears the local session and reports that server revocation could not be confirmed. Frontend route checks are not a substitute for backend authorization.
+With both dev servers running:
 
-## Browser tests
+```powershell
+cd C:\Users\Collins\Documents\Projects\movie-rental-app\frontend
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-AdminInterfaces.ps1
+```
 
-The Playwright suite uses a simulated API, not your Atlas database or payment gateway. It tests anonymous protection, admin sign-in/dashboard/account/logout, invalid login, registration confirmation, customer role restriction, concurrent refresh, failed refresh, and mobile navigation. Local browser installation uses npx playwright install chromium; any existing backend or frontend on ports 5000/5173 is unaffected because browser tests launch Vite on port 5174.
+Provide existing administrator and customer passwords in credential prompts. The default mode reads records and validates authorization, filters, details, pagination and reference search; it creates login sessions and logs out afterward. Detail tests may be skipped if no records exist.
 
-## Live verification
+For a confirmed **development** database only, additionally run:
 
-1. Sign in with your existing admin01@example.com account and verify live dashboard values against the backend.
-2. Refresh the data and navigate to My account.
-3. Sign out and check that /admin/dashboard redirects to /login.
-4. Sign in with customer01@example.com, confirm your wallet balance and try the admin route through SPA navigation, or verify backend 403 using PowerShell. A browser reload intentionally ends the in-memory session.
-5. Register an explicitly disposable customer account in the development database only; registration never sends a role. Do not share tokens or credentials.
-6. Resize to phone width and verify the side menu and table scrolling.
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-AdminInterfaces.ps1 -ExerciseWrites
+```
 
-## Production notes
+Type DEV when prompted. This creates a uniquely named movie and customer, tests publishing/archiving, customer status, session revocation, wallet status and balance preservation. It does not call payment gateways. The movie is archived and disposable customer disabled in cleanup. These records remain in Atlas for history; no automatic destructive database cleanup is attempted. If a request fails ambiguously, check the reported fixture ID and database before retrying.
 
-The Vite dev/preview proxy is not the production web server. Production hosting must serve the built SPA with history fallback and proxy /api/v1 to the HTTPS backend (or use an explicitly configured API origin and restricted CORS). Values in VITE_* variables are public. Persistent login is deferred until secure HttpOnly refresh-cookie support is implemented. Production controls and unresolved OPay settlement tests remain separate release gates.
+For original backend regression suites, confirm your .env.test uses an isolated test database and sandbox configuration. Run:
 
-Later lessons add the movie/customer/payment management pages and customer storefront. No unavailable pages are included as fake navigation items.
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-BackendRegression.ps1
+```
+
+## Manual UI smoke test
+
+- Sign in as administrator and verify all six sidebar links. Use only development test records for state-changing operations.
+- Movies: add a disposable draft, edit price and publish, mark unavailable, archive using confirmation. Check the admin list and public catalogue API.
+- Customers: search for a disposable account, view its details and activity, suspend/reactivate with reasons, revoke sessions.
+- Wallets: inspect a disposable wallet, suspend/reactivate with reasons and verify balance remains unchanged.
+- Transactions: search reference, apply type/status filters, navigate pagination and view a transaction; no write controls.
+- Verify responsive layout at 390px with the side menu and horizontally scrollable tables.
+- Sign out. Confirm anonymous routes redirect to login and a customer cannot access any admin page.
+
+## Session and production notes
+
+Access/refresh tokens remain in memory. Reloading or opening a new tab requires signing in again. Only safe GET requests are automatically replayed after token refresh; write requests are never automatically repeated. A failed or uncertain action triggers an explicit error and data refresh. Server authorization is authoritative; browser guards do not replace it. Persistent HttpOnly-cookie authentication and production deployment security remain later work.
+
+OPay remains in sandbox until production-readiness checks are complete; this package adds no gateway integration and does not use live credentials. Paystack and Monnify remain deferred.
+
+## Git
+
+```powershell
+cd C:\Users\Collins\Documents\Projects\movie-rental-app
+git status
+git add frontend
+git diff --cached --stat
+git diff --cached --check
+git diff --cached --name-only
+git commit -m "feat: add admin movie customer wallet and transaction interfaces"
+git push origin main
+git status
+git log -1 --oneline
+```

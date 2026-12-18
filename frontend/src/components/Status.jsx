@@ -2,8 +2,8 @@ import { AlertCircle, LoaderCircle } from 'lucide-react';
 import { label } from '../utils/format.js';
 
 export function StatusBadge({ status }) {
-  const tone = ['successful', 'active', 'paid', 'published'].includes(status) ? 'positive'
-    : ['failed', 'suspended', 'cancelled', 'reversed'].includes(status) ? 'negative' : 'neutral';
+  const tone = ['successful', 'active', 'paid', 'published', 'available'].includes(status) ? 'positive'
+    : ['failed', 'suspended', 'cancelled', 'reversed', 'unavailable', 'inactive'].includes(status) ? 'negative' : 'neutral';
   return <span className={`status ${tone}`}><span className="status-dot" />{label(status)}</span>;
 }
 export function Loading({ text = 'Loading…' }) {

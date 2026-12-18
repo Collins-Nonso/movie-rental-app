@@ -226,3 +226,83 @@ h1,h2,p { margin: 0; }
 @media(prefers-reduced-motion:reduce) {
   *, *::before, *::after { scroll-behavior:auto!important; transition:none!important; animation-duration:.01ms!important; }
 }
+
+/* Lessons 44–46: Extend the existing administrator workspace. */
+.management-page {display:flex;flex-direction:column;gap:20px;min-width:0}
+.management-filters{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid var(--border);margin-bottom:4px}
+.management-search{display:flex;align-items:center;gap:8px;flex:1 1 340px;max-width:650px;min-width:0}
+.search-input{display:flex;align-items:center;gap:9px;border:1px solid #d9e2ec;background:#fcfdfe;border-radius:9px;padding:0 11px;height:42px;min-width:130px;flex:1;color:#6c7e92}
+.search-input input{width:100%;min-width:0;background:transparent;outline:none!important;font-size:13px;color:#263b52;border:0}
+.search-input:focus-within{border-color:#0f766e;box-shadow:0 0 0 2px #0f766e20}
+.management-selects{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.filter-select{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;color:#526479;min-width:135px}
+.filter-select select,.field textarea{border:1px solid #d9e2ec;border-radius:9px;background:#fcfdfe;color:#24384e;padding:10px 12px;font-size:13px;min-height:42px;outline-offset:2px}
+.field textarea{width:100%;resize:vertical;min-height:80px}
+.filter-select select:focus,.field textarea:focus{outline:2px solid #24a99b}
+.management-table{min-width:810px;font-size:13px}
+.management-table td{vertical-align:middle}
+.management-table td strong{white-space:normal}
+.record-name{display:flex;align-items:center;gap:10px;min-width:175px}
+.record-name>div,.record-copy{min-width:0}
+.record-name small,.record-copy small{display:block;font-size:11px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.record-icon{width:36px;height:44px;border-radius:7px;display:grid;place-items:center;background:#e8f2f0;color:#0f766e;flex-shrink:0}
+.table-actions{display:flex;align-items:center;gap:6px}
+.button.compact{min-height:34px;padding:6px 10px;font-size:12px}
+.danger-text{color:#a43831}
+.button.danger{background:#b43c34;color:#fff}
+.button.danger:hover:enabled{background:#942a25}
+.pagination{border-top:1px solid var(--border);padding-top:16px;margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.pagination>div{display:flex;gap:8px}
+.pagination .button{min-height:35px;padding:6px 11px}
+.record-id{font-family:ui-monospace,monospace;font-size:11px;color:var(--muted)!important;overflow-wrap:anywhere;max-width:130px}
+.wrap-text{overflow-wrap:anywhere;max-width:230px}
+.management-dialog{position:fixed;margin:auto;width:min(500px,calc(100% - 28px));max-height:calc(100dvh - 36px);background:white;border:1px solid #e3e8ef;border-radius:15px;color:#18273a;box-shadow:0 22px 80px #07172945;padding:0;overflow:auto}
+.management-dialog.wide-dialog{width:min(750px,calc(100% - 28px))}
+.management-dialog::backdrop{background:#0a1729a6;backdrop-filter:blur(2px)}
+.dialog-heading{position:sticky;top:0;z-index:2;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 23px;border-bottom:1px solid var(--border)}
+.dialog-heading h2{font-size:20px;font-weight:750;letter-spacing:-.5px}
+.dialog-heading button{color:#65758a}
+.dialog-body{padding:22px;display:flex;flex-direction:column;gap:18px}
+.dialog-actions{display:flex;justify-content:flex-end;align-items:center;gap:9px;padding-top:15px;border-top:1px solid var(--border);flex-wrap:wrap}
+.dialog-copy{color:#526479;font-size:14px;line-height:1.65}
+.movie-form,.movie-form-fields{display:flex;flex-direction:column;gap:15px;min-width:0}
+.movie-form-fields{border:0;padding:0;margin:0}
+.movie-toggles{display:flex;gap:17px;flex-wrap:wrap}
+.movie-toggles label{display:flex;gap:8px;align-items:center;font-size:13px;color:#34465c}
+.movie-toggles input{accent-color:#0f766e;width:17px;height:17px}
+.muted-note{font-size:12px;line-height:1.55;color:var(--muted)}
+.detail-intro{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.detail-intro h3{font-size:19px;font-weight:750;overflow-wrap:anywhere}
+.detail-intro p{font-size:13px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.detail-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;background:#f8fafc;border:1px solid var(--border);border-radius:11px;padding:17px;margin:0}
+.detail-fields dt{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.detail-fields dd{font-size:13px;font-weight:650;overflow-wrap:anywhere;margin:0;color:#263b52}
+.detail-section{display:flex;flex-direction:column;gap:12px;min-width:0}
+.detail-section h3{font-size:14px;font-weight:730}
+.detail-section .management-table{min-width:440px;font-size:12px}
+.audit-list{display:flex;flex-direction:column;gap:8px}
+.audit-list article{border:1px solid var(--border);border-radius:8px;padding:11px;overflow-wrap:anywhere;font-size:13px}
+.audit-list p,.audit-list small{font-size:12px;color:var(--muted);margin-top:4px}
+.reason-action{display:flex;flex-direction:column;gap:15px}
+.action-warning{display:flex;gap:10px;align-items:flex-start;border:1px solid #f1dfb0;background:#fffbef;color:#77571f;border-radius:9px;padding:13px;font-size:13px}
+.action-warning svg{flex-shrink:0}
+.action-warning p{margin-top:4px;line-height:1.5}
+.transaction-amount{display:flex;flex-direction:column;padding:18px;background:#e9f4f1;border-radius:11px;gap:5px;color:#0f766e}
+.transaction-amount strong{font-size:27px;font-weight:750}
+.transaction-amount span{font-size:12px}
+@media(max-width:760px){
+ .management-page{gap:14px}
+ .management-filters{align-items:stretch;gap:12px}
+ .management-search{flex-basis:100%}
+ .management-search .button{padding:8px 10px}
+ .management-selects{width:100%}
+ .filter-select{flex:1;min-width:123px}
+ .management-dialog{max-height:calc(100dvh - 22px)}
+ .dialog-heading{padding:12px 15px}
+ .dialog-body{padding:16px}
+ .movie-form-fields .form-pair{grid-template-columns:1fr}
+ .detail-fields{gap:13px;padding:13px}
+ .management-table-scroll{margin-right:-4px}
+ .sidebar nav{overflow-y:auto}
+ .sidebar-brand{padding-bottom:19px}
+}
