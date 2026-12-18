@@ -17,6 +17,8 @@ const adminRoutes = require("./routes/adminRoutes");
 
 const app = express();
 
+app.disable("x-powered-by");
+
 // Security middleware
 app.use(helmet());
 

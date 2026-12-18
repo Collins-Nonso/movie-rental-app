@@ -25,6 +25,8 @@ const {
 
 const adminBusinessRoutes = require("./adminBusinessRoutes");
 
+const adminReportRoutes = require("./adminReportRoutes");
+
 const router = express.Router();
 
 router.use(
@@ -32,8 +34,21 @@ router.use(
   authorize("admin")
 );
 
-// Dashboard
+router.use((req, res, next) => {
+    res.setHeader(
+        "Cache-Control",
+        "no-store, private"
+    );
 
+    res.setHeader(
+        "Pragma",
+        "no-cache"
+    );
+
+    next();
+});
+
+// Dashboard
 router.get(
   "/dashboard",
   dashboardController.getDashboard
@@ -45,7 +60,6 @@ router.get(
 );
 
 // Customer management
-
 router.get(
   "/customers",
   customerController.getCustomers
@@ -69,5 +83,6 @@ router.post(
 );
 
 router.use(adminBusinessRoutes);
+router.use(adminReportRoutes);
 
 module.exports = router;

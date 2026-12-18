@@ -19,6 +19,7 @@ const adminAuditLogSchema = new mongoose.Schema(
         "WALLET_REACTIVATED",
         "DEPOSIT_VERIFICATION_REQUESTED",
         "WITHDRAWAL_VERIFICATION_REQUESTED",
+        "REPORT_EXPORTED"
       ],
       required: true,
       immutable: true,
@@ -26,7 +27,7 @@ const adminAuditLogSchema = new mongoose.Schema(
 
     targetType: {
       type: String,
-      enum: ["User", "Wallet", "Payment", "Withdrawal"],
+      enum: ["User", "Wallet", "Payment", "Withdrawal", "Report"],
       required: true,
       immutable: true,
     },
