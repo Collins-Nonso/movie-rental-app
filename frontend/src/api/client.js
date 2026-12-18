@@ -78,6 +78,8 @@ api.interceptors.response.use(response => response, async error => {
     throw error;
   }
   if (status !== 401) throw error;
+  // CSV GETs create an audit entry; do not automatically replay them.
+  if (request._noAutoRetry) throw error;
   if (request._retried) {
     clearSession(current.version);
     throw error;

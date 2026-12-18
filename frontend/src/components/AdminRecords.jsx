@@ -29,25 +29,27 @@ export function AuditHistory({records}) {
     {records.length?<div className="audit-list">{records.map((r,i)=><article key={r.id??r._id??i}><strong>{label(r.action??r.type)}</strong><p>{r.reason??'—'}</p><small>{formatDate(r.createdAt,true)}</small></article>)}</div>:<p className="muted-note">No recent administrative actions.</p>}
   </section>;
 }
-function RecordDialog({resource,id,title,onClose,onUpdated,renderDetails,actions}) {
+function RecordDialog({resource,id,title,onClose,onUpdated,renderDetails,actions,renderActionResult}) {
   const [selected,setSelected]=useState(null);
   const [busy,setBusy]=useState(false);
   const [notice,setNotice]=useState('');
+  const [actionResult,setActionResult]=useState(null);
   const load=useCallback(signal=>getAdminDetails(resource,id,signal),[resource,id]);
   const query=useAdminQuery(load,id);
   return <Dialog title={title} busy={busy} onClose={onClose} wide>
+    {actionResult && renderActionResult && renderActionResult(actionResult)}
     <QueryContent query={query} text="Loading details…">{record=><>
       {renderDetails(record)}
       {notice&&<p className="form-error" role="alert">{notice}</p>}
       {actions&&(!selected?<div className="dialog-actions action-choices">
-        {actions(record).map(action=><button key={action.title} className={`button ${action.danger?'danger':'secondary'}`} onClick={()=>setSelected(action)}>{action.title}</button>)}
-      </div>:<ReasonAction action={selected} onBusy={setBusy} onCancel={()=>setSelected(null)} onComplete={success=>{
-        setSelected(null);setNotice(success?'':'Action not confirmed. Review the refreshed details before retrying.');query.refresh();onUpdated();
+        {actions(record).map(action=><button key={action.title} className={`button ${action.danger?'danger':'secondary'}`} onClick={()=>{setActionResult(null);setNotice('');setSelected(action);}}>{action.title}</button>)}
+      </div>:<ReasonAction action={selected} onBusy={setBusy} onCancel={()=>setSelected(null)} onComplete={(success,result)=>{
+        setActionResult(success?result:null);setSelected(null);setNotice(success?'':'Action not confirmed. Review the refreshed details before retrying.');query.refresh();onUpdated();
       }}/>)}
     </>}</QueryContent>
   </Dialog>;
 }
-export function AdminResource({resource,title,description,searchPlaceholder,filterDefinitions,columns,renderRow,detailTitle,renderDetails,actions}) {
+export function AdminResource({resource,title,description,searchPlaceholder,filterDefinitions,columns,renderRow,detailTitle,renderDetails,actions,identify=recordId,renderActionResult,headerContent}) {
   const [search,setSearch]=useState('');
   const [filters,setFilters]=useState({});
   const [page,setPage]=useState(1);
@@ -59,15 +61,16 @@ export function AdminResource({resource,title,description,searchPlaceholder,filt
   const query=useAdminQuery(load,key);
   return <div className="management-page">
     <ManagementHeading title={title} description={description} refresh={query.refresh} loading={query.loading}/>
+    {headerContent}
     <section className="panel">
       <Filters search={search} onSearch={searchPlaceholder?v=>{setSearch(v);setPage(1);}:undefined} placeholder={searchPlaceholder}>
         {filterDefinitions.map(f=><FilterSelect key={f.key} label={f.label} value={filters[f.key]??''} options={f.options} onChange={v=>{setFilters(old=>({...old,[f.key]:v}));setPage(1);}}/>)}
       </Filters>
       <QueryContent query={query}>{data=><>
-        <Table columns={columns} rows={data.items} renderRow={r=>renderRow(r,()=>setSelected(recordId(r)))}/>
+        <Table columns={columns} rows={data.items} renderRow={r=>renderRow(r,()=>setSelected(identify(r)))}/>
         <PageControls page={page} total={data.total} totalPages={data.totalPages} count={data.items.length} hasNext={data.hasNext} onPage={setPage}/>
       </>}</QueryContent>
     </section>
-    {selected&&<RecordDialog resource={resource} id={selected} title={detailTitle} onClose={()=>setSelected(null)} onUpdated={query.refresh} renderDetails={renderDetails} actions={actions}/>}
+    {selected&&<RecordDialog resource={resource} id={selected} title={detailTitle} onClose={()=>setSelected(null)} onUpdated={query.refresh} renderDetails={renderDetails} actions={actions} renderActionResult={renderActionResult}/>}
   </div>;
 }

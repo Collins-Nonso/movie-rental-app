@@ -12,6 +12,11 @@ const AdminCustomers = lazy(() => import('./pages/AdminCustomers.jsx'));
 const AdminWallets = lazy(() => import('./pages/AdminWallets.jsx'));
 const AdminTransactions = lazy(() => import('./pages/AdminTransactions.jsx'));
 
+const AdminPayments = lazy(() => import('./pages/AdminPayments.jsx'));
+const AdminRentals = lazy(() => import('./pages/AdminRentals.jsx'));
+const AdminInvoices = lazy(() => import('./pages/AdminInvoices.jsx'));
+const AdminReports = lazy(() => import('./pages/AdminReports.jsx'));
+const AdminAuditLogs = lazy(() => import('./pages/AdminAuditLogs.jsx'));
 export default function App() {
   return <Routes>
     <Route path="/" element={<HomeRedirect />} />
@@ -27,6 +32,11 @@ export default function App() {
         <Route path="customers" element={<Suspense fallback={<Loading/>}><AdminCustomers/></Suspense>} />
         <Route path="wallets" element={<Suspense fallback={<Loading/>}><AdminWallets/></Suspense>} />
         <Route path="transactions" element={<Suspense fallback={<Loading/>}><AdminTransactions/></Suspense>} />
+        <Route path="payments" element={<Suspense fallback={<Loading/>}><AdminPayments/></Suspense>} />
+        <Route path="rentals" element={<Suspense fallback={<Loading/>}><AdminRentals/></Suspense>} />
+        <Route path="invoices" element={<Suspense fallback={<Loading/>}><AdminInvoices/></Suspense>} />
+        <Route path="reports" element={<Suspense fallback={<Loading/>}><AdminReports/></Suspense>} />
+        <Route path="audit-logs" element={<Suspense fallback={<Loading/>}><AdminAuditLogs/></Suspense>} />
         <Route path="account" element={<AccountPage />} />
       </Route>
     </Route>

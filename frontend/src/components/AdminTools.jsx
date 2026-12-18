@@ -67,7 +67,7 @@ export function ReasonAction({action,onCancel,onComplete,onBusy}) {
     if(lock.current) return;
     if(reason.trim().length<5){setError('Enter a reason of at least 5 characters.');return;}
     lock.current=true;setBusy(true);onBusy?.(true);setError('');
-    try {await action.run(reason.trim());toast.success(action.success);onComplete(true);}
+    try {const result=await action.run(reason.trim());toast.success(action.success);onComplete(true,result);}
     catch(err){toast.error(`${errorMessage(err)} Action not confirmed; refreshing the record.`);onComplete(false);}
     finally{lock.current=false;setBusy(false);onBusy?.(false);}
   }
