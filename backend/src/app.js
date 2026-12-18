@@ -13,6 +13,7 @@ const webhookRoutes = require("./routes/webhookRoutes");
 const withdrawalRoutes = require(
   "./routes/withdrawalRoutes"
 );
+const adminRoutes = require("./routes/adminRoutes");
 
 const app = express();
 
@@ -80,6 +81,8 @@ if (process.env.NODE_ENV === "development") {
     );
   });
 }
+
+app.use("/api/v1/admin", adminRoutes);
 
 // Handle unknown routes
 app.use((req, res) => {

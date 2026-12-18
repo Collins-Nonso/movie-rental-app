@@ -10,6 +10,9 @@ const {
 } = require(
   "./services/payments/payoutReconciliationJob"
 );
+const AdminAuditLog = require(
+  "./models/AdminAuditLog"
+);
 
 const {
   expireRentals,
@@ -83,6 +86,9 @@ const startServer = async () => {
 
     await Withdrawal.init();
     await Withdrawal.createIndexes();
+
+    await AdminAuditLog.init();
+    await AdminAuditLog.createIndexes();
 
     startRentalExpirationJob();
 

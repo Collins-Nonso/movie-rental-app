@@ -47,6 +47,8 @@ const sessionSchema = new mongoose.Schema(
         "token_reuse",
         "account_inactive",
         "security_action",
+        "admin_suspension",
+        "admin_revocation",
       ],
       default: null,
     },
@@ -65,7 +67,7 @@ const sessionSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // Automatically remove expired sessions.
