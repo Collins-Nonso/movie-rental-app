@@ -41,27 +41,27 @@ async function creditExistingObligation(
         Number.MAX_SAFE_INTEGER - amountKobo;
 
     const wallet = await Wallet.findOneAndUpdate(
-        {
-            _id: walletId,
-            user: userId,
-            currency: "NGN",
-            status: {
-                $in: ["active", "suspended"]
-            },
-            balanceKobo: {
-                $gte: 0,
-                $lte: maximumOpeningBalance
-            }
+      {
+        _id: walletId,
+        user: userId,
+        currency: "NGN",
+        status: {
+          $in: ["active", "suspended"],
         },
-        {
-            $inc: {
-                balanceKobo: amountKobo
-            }
+        balanceKobo: {
+          $gte: 0,
+          $lte: maximumOpeningBalance,
         },
-        {
-            new: true,
-            session
-        }
+      },
+      {
+        $inc: {
+          balanceKobo: amountKobo,
+        },
+      },
+      {
+        returnDocument: "after",
+        session,
+      },
     );
 
     if (!wallet) {
