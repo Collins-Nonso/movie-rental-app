@@ -28,7 +28,7 @@ export function documentModel(kind,record,expectedId) {
   return {title,reference,status:label(record.status),complete,description,rows,
     amount:formatKobo(record.amountKobo),currency:record.currency,
     customer:customerName(record.user),email:clean(record.user?.email),
-    disclaimer:invoice?'This is the invoice as recorded by Movie Rental. Payment status is shown exactly as supplied by the backend.':
+    disclaimer:invoice?'This is the invoice as recorded by Movie Shop. Payment status is shown exactly as supplied by the backend.':
       'This document records wallet ledger activity. It does not independently confirm a bank payout or payment-provider settlement.',
     warning:!complete?'Not confirmed as '+(invoice?'paid':'successful')+' — this document is not proof of payment.':'',
   };

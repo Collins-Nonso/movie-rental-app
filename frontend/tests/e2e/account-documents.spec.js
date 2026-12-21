@@ -92,10 +92,17 @@ test('admin invoice preview is printable and omits navigation in print media',as
   const calls=await mock(page);await login(page,admin.email);await document(page);
   await expect(page.getByRole('article',{name:'Rental invoice'})).toContainText('INV-001');
   await expect(page.getByRole('article')).toContainText('₦1,500.00');
+  // The paper preview must remain light even in dark mode.
+  if (await page.getByRole('button',{name:'Switch to dark mode'}).count()) {
+    await page.getByRole('button',{name:'Switch to dark mode'}).click();
+  }
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+  await expect(page.locator('.print-document')).toHaveCSS('background-color','rgb(255, 255, 255)');
   await page.evaluate(()=>{window.print=()=>{window.__printed=true;};});
   await page.getByRole('button',{name:'Print / Save as PDF'}).click();
   expect(await page.evaluate(()=>window.__printed)).toBe(true);
   await page.emulateMedia({media:'print'});
+  await expect(page.locator('.print-document')).toHaveCSS('background-color','rgb(255, 255, 255)');
   await expect(page.locator('.sidebar')).toBeHidden();
   await expect(page.locator('.print-controls').first()).toBeHidden();
   await expect(page.getByRole('article')).toBeVisible();

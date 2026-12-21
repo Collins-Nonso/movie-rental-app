@@ -11,7 +11,7 @@ import {errorMessage} from '../api/client.js';
 import {dailyChartRows,exportResources} from '../utils/reports.js';
 import {formatCount,formatKobo,formatDate,label} from '../utils/format.js';
 
-const palette=['#0f766e','#477ec3','#c68a35','#9965cc','#728197'];
+const palette=['var(--chart-accent)','#477ec3','#c68a35','#9965cc','#728197'];
 const money=o=>formatKobo(o?.amountKobo);
 function GroupTable({title,items,withAmount=true,transaction=false}){
   if(!Array.isArray(items))return null;
@@ -30,9 +30,9 @@ function DailyChart({items}){
       <div className="chart-area" role="img" aria-label="Daily transaction amounts chart">
         <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <BarChart data={rows} maxBarSize={56} margin={{top:8,right:10,left:0,bottom:10}}>
-            <CartesianGrid vertical={false} stroke="#e5e9ef" strokeDasharray="4 4"/>
-            <XAxis dataKey="date" tickFormatter={v=>v.slice(5)} tick={{fontSize:11}} tickLine={false} minTickGap={18}/>
-            <YAxis tickFormatter={v=>new Intl.NumberFormat('en-NG',{notation:'compact',maximumFractionDigits:1}).format(v/100)} tick={{fontSize:11}} width={56}/>
+            <CartesianGrid vertical={false} stroke="var(--chart-grid)" strokeDasharray="4 4"/>
+            <XAxis dataKey="date" tickFormatter={v=>v.slice(5)} tick={{fontSize:11,fill:"var(--muted)"}} tickLine={false} minTickGap={18}/>
+            <YAxis tickFormatter={v=>new Intl.NumberFormat('en-NG',{notation:'compact',maximumFractionDigits:1}).format(v/100)} tick={{fontSize:11,fill:"var(--muted)"}} width={56}/>
             <Tooltip formatter={(v,k)=>[formatKobo(v),label(series.find(s=>s.key===k)?.type??k)]}/>
             <Legend formatter={k=>label(series.find(s=>s.key===k)?.type??k)}/>
             {series.map((s,i)=><Bar key={s.key} dataKey={s.key} fill={palette[i%palette.length]} radius={[3,3,0,0]} isAnimationActive={false}/>)}

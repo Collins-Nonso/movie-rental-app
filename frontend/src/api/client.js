@@ -9,7 +9,7 @@ export const api = axios.create(options);
 
 export function responseData(response) {
   if (response?.data?.success !== true || response.data.data == null) {
-    throw new Error('Unexpected response from Movie Rental API.');
+    throw new Error('Unexpected response from Movie Shop API.');
   }
   return response.data.data;
 }

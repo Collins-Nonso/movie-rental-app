@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Eye, EyeOff, LoaderCircle, ShieldCheck, Film } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, LoaderCircle, ShieldCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
-import Brand from '../components/Brand.jsx';
+import Brand, {BrandMark} from '../components/Brand.jsx';
+import ThemeToggle from '../components/ThemeToggle.jsx';
 import { useAuth } from '../auth/AuthProvider.jsx';
 import { homeFor } from '../auth/session.js';
 import { errorMessage } from '../api/client.js';
@@ -67,18 +68,18 @@ export default function AuthPage({ mode }) {
     <section className="auth-art">
       <Brand dark />
       <div className="auth-art-content">
-        <div className="cinema-mark" aria-hidden="true"><Film size={70} strokeWidth={1.2} /></div>
+        <div className="cinema-mark" aria-hidden="true"><BrandMark size={76}/></div>
         <h1>Movies, rentals<br />and payments.<br /><span>One workspace.</span></h1>
         <p>Manage your movie rental business and your account in one place.</p>
       </div>
       <div className="auth-art-footer"><ShieldCheck size={17} /> Secure account access</div>
     </section>
     <section className="auth-form-panel">
-      <div className="mobile-brand"><Brand /></div>
+      <div className="auth-theme-row"><div className="mobile-brand"><Brand /></div><ThemeToggle showLabel/></div>
       <div className="auth-form-wrap">
         <div className="auth-heading">
           <h2>{registering ? 'Create your account' : 'Welcome back'}</h2>
-          <p>{registering ? 'Register as a customer.' : 'Sign in to your Movie Rental account.'}</p>
+          <p>{registering ? 'Register as a customer.' : 'Sign in to your Movie Shop account.'}</p>
         </div>
         <form className="auth-form" onSubmit={submit}>
           {registering && <div className="form-pair">
@@ -116,13 +117,13 @@ export default function AuthPage({ mode }) {
           </button>
         </form>
         <p className="auth-switch">
-          {registering ? 'Already have an account?' : 'New to Movie Rental?'}{' '}
+          {registering ? 'Already have an account?' : 'New to Movie Shop?'}{' '}
           <Link to={registering ? '/login' : '/register'}>
             {registering ? 'Sign in' : 'Create an account'}
           </Link>
         </p>
       </div>
-      <footer className="auth-footer">Movie Rental · Secure access</footer>
+      <footer className="auth-footer">Movie Shop · Secure access</footer>
     </section>
   </main>;
 }

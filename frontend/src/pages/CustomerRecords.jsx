@@ -1,6 +1,7 @@
 import { useCallback,useEffect,useState } from 'react';
 import { Link,useParams,useLocation } from 'react-router-dom';
 import { ArrowLeft,ArrowRight,Clock,Ticket,ReceiptText,Printer,RefreshCw } from 'lucide-react';
+import { BrandMark } from '../components/Brand.jsx';
 import { customerRecords,customerRecord } from '../api/customer.js';
 import { useAdminQuery } from '../hooks/useAdminQuery.js';
 import { Details,FilterSelect,PageControls,QueryContent } from '../components/AdminTools.jsx';
@@ -44,10 +45,10 @@ export function CustomerRecordDetails({resource}){
       <p className="muted-note">This record shows your rental period. Video playback is not part of the current backend.</p>
       <div className="dialog-actions customer-print-hide">{linkedId(r.movie)&&<Link className="button secondary" to={`/customer/movies/${encodeURIComponent(linkedId(r.movie))}`}>Movie details</Link>}<Link className="button primary" to={location.state?.invoiceId||linkedId(r.invoice)?`/customer/invoices/${encodeURIComponent(location.state?.invoiceId||linkedId(r.invoice))}`:'/customer/invoices'}>View invoice <ArrowRight size={16}/></Link></div>
     </section>:<section className="panel customer-receipt">
-      <div className="detail-intro"><div><p>Movie Rental · Invoice</p><h1>{r.invoiceNumber||'Invoice'}</h1></div><StatusBadge status={r.status}/></div>
+      <div className="detail-intro"><div><div className="invoice-brand"><BrandMark size={32}/><p>Movie Shop · Invoice</p></div><h1>{r.invoiceNumber||'Invoice'}</h1></div><StatusBadge status={r.status}/></div>
       <div className="transaction-amount"><span>Invoice amount</span><strong>{formatKobo(r.amountKobo)}</strong><span>{r.currency||'—'}</span></div>
       <Details fields={[[ 'Invoice ID',recordId(r)],['Description',r.description],['Movie',r.rental?.movie?.title||r.movie?.title],['Issued',r.issuedAt?formatDate(r.issuedAt,true)+' WAT':null],['Paid',r.paidAt?formatDate(r.paidAt,true)+' WAT':null],['Rental ID',linkedId(r.rental)],['Transaction ID',linkedId(r.transaction)],['Payment status',r.status]]}/>
-      <p className="muted-note">Invoice data is read-only and supplied by the Movie Rental API.</p>
+      <p className="muted-note">Invoice data is read-only and supplied by the Movie Shop API.</p>
       {linkedId(r.rental)&&<div className="dialog-actions customer-print-hide"><Link className="button secondary" to={`/customer/rentals/${encodeURIComponent(linkedId(r.rental))}`}>View rental <ArrowRight size={16}/></Link></div>}
     </section>}</QueryContent>
   </div>;

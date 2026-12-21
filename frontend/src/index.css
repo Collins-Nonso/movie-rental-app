@@ -500,3 +500,181 @@ h1,h2,p { margin: 0; }
   .print-doc-table th{background:#eee;color:#111}
   @page admin-document{size:A4;margin:16mm}
 }
+
+/* Movie Shop branding and appearance — existing layout and print contracts remain intact. */
+:root {
+  color-scheme:light;
+  --chart-accent:#0f766e;
+  --chart-grid:#e5e9ef;
+}
+.movie-shop-mark{display:block;object-fit:contain;flex-shrink:0;border-radius:24%;max-width:100%}
+.brand .movie-shop-mark,.print-doc-brand .movie-shop-mark{border-radius:12px;background:transparent}
+.cinema-mark{overflow:hidden}
+.invoice-brand{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.invoice-brand p{margin:0;font-weight:650}
+.topbar-actions{display:flex;align-items:center;gap:12px;min-width:0;flex-shrink:0}
+.topbar-left{min-width:0}
+.breadcrumb-current{overflow:hidden;text-overflow:ellipsis}
+.customer-workspace .breadcrumb-current{overflow:hidden;text-overflow:ellipsis}
+.theme-toggle{display:inline-flex;justify-content:center;align-items:center;gap:8px;flex:none;width:40px;height:40px;border-radius:10px;border:1px solid #dce4ec;background:#f8fafc;color:#35485e}
+.theme-toggle:hover{background:#e8f4f0;color:#0f766e;border-color:#a9c6c3}
+.theme-toggle-labelled{width:auto;padding:0 12px;font-size:13px;font-weight:650;white-space:nowrap}
+.auth-theme-row{position:absolute;top:23px;right:26px;display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.auth-form-panel{padding-top:76px}
+@media(max-width:760px){
+  .auth-form-panel{padding-top:27px}
+  .auth-theme-row{position:static;width:min(100%,440px);justify-content:space-between;margin-bottom:35px}
+  .auth-theme-row .mobile-brand{width:auto;min-width:0;margin:0}
+  .theme-toggle-labelled{width:40px;padding:0}
+  .theme-toggle-labelled span{display:none}
+  .topbar-actions{gap:8px}
+  .topbar{gap:8px}
+}
+@media print{.theme-toggle{display:none!important}}
+
+/* Dark palette is screen-only: both customer and administrator PDFs stay light. */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme:dark;
+    color:#e4edf7;background:#101b2a;
+    --muted:#a3b4c8;
+    --border:#34475c;
+    --brand:#78dfc6;
+    --sidebar:#101c2c;
+    --dark-surface:#192a3c;
+    --dark-raised:#203449;
+    --dark-input:#132235;
+    --dark-text:#e4edf7;
+    --dark-secondary:#c7d5e4;
+    --dark-accent:#83e5cc;
+    --dark-subtle:#1c3e3c;
+    --dark-line:#304358;
+    --chart-accent:#78dfc6;
+    --chart-grid:#35485d;
+  }
+  [data-theme="dark"] .auth-form-panel,
+  [data-theme="dark"] .topbar,
+  [data-theme="dark"] .customer-header,
+  [data-theme="dark"] .metric-card,
+  [data-theme="dark"] .panel,
+  [data-theme="dark"] .movie-card,
+  [data-theme="dark"] .management-dialog,
+  [data-theme="dark"] .dialog-heading,
+  [data-theme="dark"] .segmented-admin {
+    background:var(--dark-surface);color:var(--dark-text);border-color:var(--border);box-shadow:none;
+  }
+  [data-theme="dark"] .page-heading h1,
+  [data-theme="dark"] .panel-heading h2,
+  [data-theme="dark"] .account-profile h2,
+  [data-theme="dark"] .metric-value,
+  [data-theme="dark"] .finance-amount,
+  [data-theme="dark"] .breadcrumb-current,
+  [data-theme="dark"] .account-field strong,
+  [data-theme="dark"] .detail-fields dd,
+  [data-theme="dark"] .report-period strong,
+  [data-theme="dark"] .money-section h2,
+  [data-theme="dark"] .wallet-balance-panel h2 {color:var(--dark-text)}
+  [data-theme="dark"] .brand:not(.brand-dark){color:var(--dark-text)}
+  [data-theme="dark"] .brand:not(.brand-dark) small,
+  [data-theme="dark"] .auth-footer,
+  [data-theme="dark"] .last-updated,
+  [data-theme="dark"] .finance-copy small,
+  [data-theme="dark"] .customer-info small,
+  [data-theme="dark"] .reference,
+  [data-theme="dark"] .breadcrumb-root,
+  [data-theme="dark"] .breadcrumb-arrow,
+  [data-theme="dark"] .record-arrow,
+  [data-theme="dark"] .account-field,
+  [data-theme="dark"] .password-toggle,
+  [data-theme="dark"] .dialog-heading button {color:var(--muted)}
+  [data-theme="dark"] .field>span,
+  [data-theme="dark"] .topbar-left,
+  [data-theme="dark"] .metric-top,
+  [data-theme="dark"] .finance-copy strong,
+  [data-theme="dark"] .data-table td,
+  [data-theme="dark"] .chart-data,
+  [data-theme="dark"] .filter-select,
+  [data-theme="dark"] .dialog-copy,
+  [data-theme="dark"] .movie-toggles label,
+  [data-theme="dark"] .report-period,
+  [data-theme="dark"] .movie-description,
+  [data-theme="dark"] .segmented-admin button {color:var(--dark-secondary)}
+  [data-theme="dark"] .field input,
+  [data-theme="dark"] .field textarea,
+  [data-theme="dark"] .filter-select select,
+  [data-theme="dark"] .money-form .field select,
+  [data-theme="dark"] .search-input,
+  [data-theme="dark"] .money-section .management-table tr {
+    background:var(--dark-input);color:var(--dark-text);border-color:var(--border)
+  }
+  [data-theme="dark"] .search-input input{color:var(--dark-text)}
+  [data-theme="dark"] input::placeholder,
+  [data-theme="dark"] textarea::placeholder{color:#899fb7}
+  [data-theme="dark"] .field input:focus,
+  [data-theme="dark"] .search-input:focus-within{border-color:var(--dark-accent);background:var(--dark-input)}
+  [data-theme="dark"] .data-table th,
+  [data-theme="dark"] .detail-fields,
+  [data-theme="dark"] .money-quick-link{background:var(--dark-raised);color:var(--dark-secondary);border-color:var(--border)}
+  [data-theme="dark"] .finance-row,
+  [data-theme="dark"] .data-table td,
+  [data-theme="dark"] .customer-row,
+  [data-theme="dark"] .customer-recent a{border-color:var(--dark-line)}
+  [data-theme="dark"] .secondary,
+  [data-theme="dark"] .theme-toggle{background:var(--dark-raised);color:var(--dark-text);border-color:var(--border)}
+  [data-theme="dark"] .secondary:hover:enabled,
+  [data-theme="dark"] .theme-toggle:hover{background:#29465a;color:var(--dark-accent);border-color:#5c8c90}
+  [data-theme="dark"] .primary,
+  [data-theme="dark"] .segmented-admin button.selected{background:#79dfc5;color:#102e2b}
+  [data-theme="dark"] .primary:hover:enabled{background:#a4efdc;color:#102e2b}
+  [data-theme="dark"] .button.danger{background:#b34540;color:white}
+  [data-theme="dark"] .button.danger:hover:enabled{background:#943b37}
+  [data-theme="dark"] .auth-switch a,
+  [data-theme="dark"] .chart-data summary,
+  [data-theme="dark"] .customer-textlink,
+  [data-theme="dark"] .rental-countdown,
+  [data-theme="dark"] .movie-card-bottom,
+  [data-theme="dark"] .state-panel svg,
+  [data-theme="dark"] .money-quick-link strong{color:var(--dark-accent)}
+  [data-theme="dark"] .teal,
+  [data-theme="dark"] .avatar,
+  [data-theme="dark"] .record-icon,
+  [data-theme="dark"] .account-security-icon,
+  [data-theme="dark"] .transaction-amount,
+  [data-theme="dark"] .checkout-balance{background:var(--dark-subtle);color:var(--dark-accent)}
+  [data-theme="dark"] .violet{background:#342c4c;color:#dac8ff}
+  [data-theme="dark"] .blue{background:#233e5b;color:#aed5ff}
+  [data-theme="dark"] .amber,
+  [data-theme="dark"] .status.neutral{background:#493c26;color:#f4d793}
+  [data-theme="dark"] .status.positive{background:#23463d;color:#9be6c3}
+  [data-theme="dark"] .status.negative{background:#532f37;color:#ffb8b3}
+  [data-theme="dark"] .error-panel,
+  [data-theme="dark"] .form-error{background:#482a32;border-color:#7a4149;color:#ffc5be}
+  [data-theme="dark"] .danger-text{color:#ffc5be}
+  [data-theme="dark"] .sandbox-notice,
+  [data-theme="dark"] .environment,
+  [data-theme="dark"] .action-warning,
+  [data-theme="dark"] .checkout-notice{background:#493b26;border-color:#78623a;color:#ffe1a2}
+  [data-theme="dark"] .environment span{background:#efbc62}
+  [data-theme="dark"] .account-success,
+  [data-theme="dark"] .beneficiary-confirmed,
+  [data-theme="dark"] .checkout-success,
+  [data-theme="dark"] .reconciliation-result{background:#204338;border-color:#376958;color:#b6f0d4}
+  [data-theme="dark"] .report-note{background:#223a51;border-color:#3d5874;color:#d2e3f5}
+  [data-theme="dark"] .customer-record:hover{background:#203e40}
+  [data-theme="dark"] .money-section .management-table td::before{color:var(--muted)}
+  [data-theme="dark"] .theme-toast{background:var(--dark-raised)!important;color:var(--dark-text)!important;border:1px solid var(--border)}
+  [data-theme="dark"] .recharts-cartesian-axis-tick-value{fill:var(--muted)}
+  [data-theme="dark"] .recharts-cartesian-axis-line,
+  [data-theme="dark"] .recharts-cartesian-axis-tick-line{stroke:var(--chart-grid)}
+  [data-theme="dark"] .recharts-default-tooltip{background:var(--dark-raised)!important;border-color:var(--border)!important;color:var(--dark-text)!important}
+  [data-theme="dark"] .recharts-tooltip-label,
+  [data-theme="dark"] .recharts-tooltip-item,
+  [data-theme="dark"] .recharts-legend-item-text{color:var(--dark-text)!important}
+  [data-theme="dark"] .recharts-tooltip-cursor{fill:#ffffff0c;stroke:var(--chart-grid)}
+  /* A print preview is deliberately a white sheet inside either workspace theme. */
+  [data-theme="dark"] .print-document.panel{background:#fff;color:#17263a;border-color:#dce4ed;box-shadow:0 2px 14px #0003;color-scheme:light}
+}
+@media print {
+  :root{color-scheme:light;background:#fff;color:#17263a}
+  body{background:#fff}
+}

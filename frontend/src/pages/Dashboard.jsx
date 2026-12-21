@@ -25,16 +25,16 @@ function GrowthChart({ data }) {
       <ResponsiveContainer width="100%" height="100%" minWidth={0}>
         <AreaChart data={data} margin={{ top: 14, right: 10, left: -15, bottom: 0 }}>
           <defs><linearGradient id="growthFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#0f766e" stopOpacity={0.25} />
-            <stop offset="100%" stopColor="#0f766e" stopOpacity={0.02} />
+            <stop offset="0%" stopColor="var(--chart-accent)" stopOpacity={0.25} />
+            <stop offset="100%" stopColor="var(--chart-accent)" stopOpacity={0.02} />
           </linearGradient></defs>
-          <CartesianGrid vertical={false} strokeDasharray="4 4" stroke="#e5e9ef" />
-          <XAxis dataKey="label" tickFormatter={v => String(v).split(' ')[0]} tick={{ fill: '#66758a', fontSize: 11 }}
+          <CartesianGrid vertical={false} strokeDasharray="4 4" stroke="var(--chart-grid)" />
+          <XAxis dataKey="label" tickFormatter={v => String(v).split(' ')[0]} tick={{ fill: 'var(--muted)', fontSize: 11 }}
             tickLine={false} axisLine={false} minTickGap={13} />
-          <YAxis allowDecimals={false} domain={[0, 'auto']} tick={{ fill: '#66758a', fontSize: 11 }}
+          <YAxis allowDecimals={false} domain={[0, 'auto']} tick={{ fill: 'var(--muted)', fontSize: 11 }}
             tickLine={false} axisLine={false} />
           <Tooltip formatter={v => [formatCount(v), 'Registrations']} />
-          <Area type="monotone" dataKey="registrations" stroke="#0f766e" strokeWidth={2.6}
+          <Area type="monotone" dataKey="registrations" stroke="var(--chart-accent)" strokeWidth={2.6}
             fill="url(#growthFill)" dot={false} activeDot={{ r: 4 }} isAnimationActive={false} />
         </AreaChart>
       </ResponsiveContainer>

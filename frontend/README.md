@@ -1,4 +1,4 @@
-# Movie Rental frontend — Lessons 41–55
+# Movie Shop frontend — Lessons 41–57
 
 React 19, React Router 7, Vite 8, Tailwind CSS 4, Axios, Recharts, Lucide React, React Hot Toast and Playwright. This package extends the existing application without changing the backend, dependencies, or environment files.
 
@@ -329,3 +329,22 @@ The optional profile/session test requires TEST confirmation and a dedicated cus
 4. Test at mobile width. Do not use new transactions to test printing; existing records suffice.
 
 Git: stage only the manifest's frontend paths, review the diff, commit and push. No local secrets or environment file changes.
+
+
+## Movie Shop branding and light/dark appearance
+
+- The public-facing product name is now Movie Shop. The original cinema-ticket/play logo is in `public/movie-shop.svg`; the 32 px favicon and 180 px Apple touch icon are in `public/favicon-32.png` and `public/apple-touch-icon.png`.
+- Login, registration, administrator and customer workflows use the same logo and theme toggle. The receipt and invoice headings use Movie Shop. Historic server-supplied descriptions are not rewritten.
+- Click the moon/sun button to switch appearance. The non-sensitive `movie-shop:theme` preference is stored in localStorage only after an explicit selection. Until then, appearance follows the operating-system preference. The choice survives logout, navigation and reload, synchronizes across tabs, and does not persist auth credentials.
+- The dark palette covers navigation, auth forms, dashboard, catalogue, wallet, forms, dialogs, tables, charts and alerts. Printable documents are always light. Reduced-motion handling and the existing layout are retained.
+- The repository path/name, package name, database, JWT configuration, environment variables, backend, OPay integration and saved transaction markers are unchanged. No new package dependency is required.
+
+### Test and acceptance
+
+From frontend:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-Frontend.ps1
+```
+
+Expected 58 unit tests and 71 browser tests. The build and unit tests passed in the packaging environment; the local browser suite must be run on a machine with Playwright Chromium available. Check the login and register pages, both dashboards, tables, dialogs and chart text in dark mode. Switch back to light mode, refresh, and confirm the preference is retained. Verify invoice and transaction print previews remain white. If the old tab icon is cached, hard-refresh (Ctrl+F5). The existing backend regression and live scripts still apply.

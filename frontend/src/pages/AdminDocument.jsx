@@ -1,9 +1,10 @@
 import {useCallback} from 'react';
 import {Link,useParams} from 'react-router-dom';
-import {ArrowLeft,Clapperboard,Printer,RefreshCw} from 'lucide-react';
+import {ArrowLeft,Printer,RefreshCw} from 'lucide-react';
 import {getAdminDetails} from '../api/admin.js';
 import {useAdminQuery} from '../hooks/useAdminQuery.js';
 import {QueryContent} from '../components/AdminTools.jsx';
+import {BrandMark} from '../components/Brand.jsx';
 import {documentModel} from '../utils/documents.js';
 
 export default function AdminDocument({kind}){
@@ -20,7 +21,7 @@ export default function AdminDocument({kind}){
       </div>
     </div>
     <QueryContent query={query} text="Loading document…">{d=><article className="print-document panel" aria-label={d.title}>
-      <header className="print-doc-head"><div className="print-doc-brand"><span className="brand-icon"><Clapperboard size={23}/></span><strong>Movie Rental</strong></div><div className={'print-doc-status '+(d.complete?'doc-complete':'doc-unconfirmed')}>{d.status}</div></header>
+      <header className="print-doc-head"><div className="print-doc-brand"><BrandMark className="brand-icon"/><strong>Movie Shop</strong></div><div className={'print-doc-status '+(d.complete?'doc-complete':'doc-unconfirmed')}>{d.status}</div></header>
       <div className="print-doc-title"><h2>{d.title}</h2><p>Reference: <strong>{d.reference}</strong></p></div>
       {d.warning&&<p className="print-doc-warning">{d.warning}</p>}
       <div className="print-doc-party"><div><small>Customer</small><strong>{d.customer}</strong><span>{d.email}</span></div><div><small>Currency</small><strong>{d.currency}</strong></div></div>

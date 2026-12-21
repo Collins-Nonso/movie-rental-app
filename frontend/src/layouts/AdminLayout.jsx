@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { LayoutDashboard, UserCircle, Menu, X, LogOut, ChevronRight, ShieldCheck, Film, Users, Wallet, ArrowLeftRight, CreditCard, Ticket, ReceiptText, ChartColumn, ScrollText } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Brand from '../components/Brand.jsx';
+import ThemeToggle from '../components/ThemeToggle.jsx';
 import { useAuth } from '../auth/AuthProvider.jsx';
 import { fullName, initials } from '../utils/format.js';
 
@@ -46,7 +47,7 @@ export default function AdminLayout() {
     {open && <button className="sidebar-overlay" aria-label="Close navigation" onClick={() => setOpen(false)} />}
     <aside className={`sidebar ${open ? 'is-open' : ''}`} aria-label="Admin navigation">
       <div className="sidebar-brand">
-        <Link to="/admin/dashboard" aria-label="Movie Rental overview"><Brand dark /></Link>
+        <Link to="/admin/dashboard" aria-label="Movie Shop overview"><Brand dark /></Link>
         <button className="mobile-close icon-button" aria-label="Close navigation" onClick={() => setOpen(false)}><X size={20} /></button>
       </div>
       <div className="nav-group-label">Workspace</div>
@@ -71,10 +72,10 @@ export default function AdminLayout() {
           <span className="breadcrumb-root">Workspace</span><ChevronRight size={15} className="breadcrumb-arrow" />
           <span className="breadcrumb-current">{navigation.find(item => location.pathname === item.path)?.label || 'Overview'}</span>
         </div>
-        <Link to="/admin/account" className="user-chip">
+        <div className="topbar-actions"><ThemeToggle/><Link to="/admin/account" className="user-chip">
           <span className="avatar">{initials(user)}</span>
           <span className="user-chip-text"><strong>{fullName(user)}</strong><small>Administrator</small></span>
-        </Link>
+        </Link></div>
       </header>
       <main className="main-content"><Outlet /></main>
     </div>

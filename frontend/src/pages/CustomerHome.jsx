@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Wallet, Ticket, ReceiptText, ArrowRight, RefreshCw, Clapperboard } from 'lucide-react';
+import { Wallet, Ticket, ReceiptText, ArrowRight, RefreshCw } from 'lucide-react';
+import { BrandMark } from '../components/Brand.jsx';
 import { useAuth } from '../auth/AuthProvider.jsx';
 import { catalogue, walletBalance, customerRecords } from '../api/customer.js';
 import { useAdminQuery } from '../hooks/useAdminQuery.js';
@@ -19,7 +20,7 @@ export default function CustomerHome(){
   const loadInvoices=useCallback(signal=>customerRecords('invoices',{page:1,limit:4},signal),[]);
   const rentals=useAdminQuery(loadRentals,'active'),invoices=useAdminQuery(loadInvoices,'recent');
   return <div className="dashboard customer-dashboard">
-    <div className="customer-hero"><div><h1>Welcome back, {user.firstName||'movie lover'}.</h1><p>Find your next movie and manage your rentals in one place.</p><Link className="button primary" to="/customer/movies">Explore movies <ArrowRight size={17}/></Link></div><Clapperboard className="hero-mark" size={125} strokeWidth={1}/></div>
+    <div className="customer-hero"><div><h1>Welcome back, {user.firstName||'movie lover'}.</h1><p>Find your next movie and manage your rentals in one place.</p><Link className="button primary" to="/customer/movies">Explore movies <ArrowRight size={17}/></Link></div><BrandMark className="hero-mark" size={108}/></div>
     <div className="customer-summary">
       <section className="panel"><div className="panel-heading"><h2>My wallet</h2><button className="icon-button" aria-label="Refresh wallet" onClick={wallet.refresh} disabled={wallet.loading}><RefreshCw size={17}/></button></div>
         <QueryContent query={wallet}>{balance=><><div className="balance-hero"><div><span>Available balance</span><strong>{formatKobo(balance.balanceKobo)}</strong></div><Wallet size={26}/></div><div className="mt-3"><StatusBadge status={balance.status}/> <Link className="customer-textlink" to="/customer/wallet">Manage wallet <ArrowRight size={15}/></Link></div></>}</QueryContent></section>
