@@ -1,18 +1,18 @@
-# Movie Rental frontend — Lessons 41–52
+# Movie Rental frontend — Lessons 41–55
 
 React 19, React Router 7, Vite 8, Tailwind CSS 4, Axios, Recharts, Lucide React, React Hot Toast and Playwright. This package extends the existing application without changing the backend, dependencies, or environment files.
 
-## Upgrade from Lessons 47–49 (Windows PowerShell)
+## Upgrade from Lessons 50–52 (Windows PowerShell)
 
-Starting checkpoint: cf72c4c. Stop the frontend development server. Download the new ZIP, then run from the repository root:
+Starting checkpoint: 892e91c. Stop the frontend development server. Download the new ZIP, then run from the repository root:
 
 ```powershell
 cd C:\Users\Collins\Documents\Projects\movie-rental-app
 git status
-$zip = Join-Path $HOME "Downloads\Movie-Rental-Lessons-50-52.zip"
-$stage = Join-Path $env:TEMP ("movie-rental-50-52-" + [guid]::NewGuid())
+$zip = Join-Path $HOME "Downloads\Movie-Rental-Lessons-53-55.zip"
+$stage = Join-Path $env:TEMP ("movie-rental-53-55-" + [guid]::NewGuid())
 Expand-Archive -LiteralPath $zip -DestinationPath $stage
-powershell -NoProfile -ExecutionPolicy Bypass -File "$stage\Apply-Lessons50-52.ps1" -ProjectRoot (Get-Location).Path
+powershell -NoProfile -ExecutionPolicy Bypass -File "$stage\Apply-Lessons53-55.ps1" -ProjectRoot (Get-Location).Path
 ```
 
 The installer checks a clean Git tree and verifies every changed file against the earlier package or the identical new file, ignoring CRLF differences. It copies only the files in the update manifest, leaving backend files, dependencies, local .env and unrelated frontend files untouched. If custom edits are detected it stops before copying; merge from the complete source in the ZIP manually instead.
@@ -24,7 +24,7 @@ cd C:\Users\Collins\Documents\Projects\movie-rental-app\frontend
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-Frontend.ps1
 ```
 
-This runs npm ci, 37 unit tests, the production build, Chromium installation, 45 automated browser tests and a production dependency audit. Browser tests use simulated API responses and never contact Atlas or OPay. Browser tests start Vite on port 5174.
+This runs npm ci, 47 unit tests, the production build, Chromium installation, 57 automated browser tests and a production dependency audit. Browser tests use simulated API responses and never contact Atlas or OPay. Playwright enables sandbox UI only for its intercepted test server, with a fictitious cashier domain. Browser tests start Vite on port 5174.
 
 Start the backend in its own terminal:
 
@@ -67,6 +67,11 @@ Open http://localhost:5173. Vite forwards /api to http://localhost:5000. Existin
 | /customer/invoices | Customer invoice list and status filter |
 | /customer/invoices/:id | Invoice details and browser print/save PDF |
 | /customer/account | Customer profile |
+| /customer/wallet | Balance, filtered transaction history and read-only details |
+| /customer/deposits | Sandbox OPay cashier initialization and reference lookup |
+| /customer/deposits/:reference | Server deposit status and explicit verification |
+| /customer/withdrawals | Bank list, account verification, confirmation and history |
+| /customer/withdrawals/:reference | Server withdrawal status and explicit verification |
 
 All admin pages use the existing role guard. No direct balance edit, deposit creation, payout creation, refund button, manual status forcing, invoice editing, rental editing or audit log mutation is exposed.
 
@@ -184,6 +189,90 @@ Type RENTAL to authorize the NGN 1.00 (100 kobo) test wallet debit. The script c
 - Verify My rentals (active/expired), access dates, My invoices (paid), linked details and Print invoice.
 - Confirm customer/admin route separation and mobile behaviour.
 
+## Customer wallet and OPay contract (Lessons 53–55)
+
+Relative to /api/v1, using your earlier verified backend endpoints:
+
+| Method | Path | Body/query |
+|---|---|---|
+| GET | /wallet/balance | Authenticated customer wallet |
+| GET | /wallet/transactions | page, limit, optional type |
+| POST | /payments/deposit | provider: OPay, amountKobo |
+| GET | /payments/:reference | Customer-owned deposit |
+| POST | /payments/:reference/verify | No body |
+| GET | /withdrawals | page, limit |
+| GET | /withdrawals/banks | Supported banks, explicit user request |
+| POST | /withdrawals/verify-account | bankCode, accountNumber |
+| POST | /withdrawals | bankCode, accountNumber, amountKobo, idempotencyKey |
+| GET | /withdrawals/:reference | Customer-owned withdrawal |
+| POST | /withdrawals/:reference/verify | No body |
+
+The frontend accepts integer kobo only and does not create or edit the ledger directly. The deposit minimum/maximum is based on prior backend validation (NGN 100 to NGN 100,000); withdrawals are checked against the available balance, then the backend enforces its limits and fee rules. Deposit status, payout status, reversals and balance changes are server-authoritative. The frontend never treats opening or returning from a cashier as success.
+
+The authenticated ledger is paginated, with a transaction-type filter. Pending deposits may not exist in the ledger yet. There is no new payment-list API assumption: use a saved reference or enter a known DEP reference. Withdrawal history uses its existing list endpoint. Individual records may come in direct or nested envelopes. The earlier logs show successful account verification but not its full response payload: the adapter expects accountName in data, data.beneficiary or data.account, and refuses returned mismatched bank/account values. Confirm this and the GET record envelopes during live API tests.
+
+### Enable sandbox actions locally
+
+All OPay customer actions are disabled by default. Read-only wallet and record lookup continue to work. First start the backend and confirm its existing OPay pay-in AND payout environments are sandbox. Run the live script below with -SandboxProviderChecks to confirm both server report fields. Do not use live credentials.
+
+Open or create frontend/.env.local without replacing unrelated settings:
+
+```powershell
+cd C:\Users\Collins\Documents\Projects\movie-rental-app\frontend
+code .env.local
+```
+
+Add these values, replacing the example origin with the exact HTTPS sandbox cashier origin approved for your merchant integration. Do not use the fictitious example origin for real testing.
+
+```dotenv
+VITE_OPAY_SANDBOX_ENABLED=true
+VITE_OPAY_CHECKOUT_ORIGINS=https://your-authorized-sandbox-cashier-host
+```
+
+Only exact approved HTTPS origins are accepted for cashier links, not paths, wildcard domains, URLs with credentials, or non-HTTPS. Get the origin from your existing authorized OPay sandbox configuration or the checkoutUrl from an already-created sandbox order. Never publish a checkout URL, token, account number, or API secret. Restart Vite after changing the local file. The local file is ignored by Git. The flag is an opt-in UI configuration and is NOT a server-side environment/security check; both backend merchant configurations MUST also be sandbox. Explicitly production-marked records cannot be verified from these customer interfaces. Some legacy deposit responses omit environment; those rely on your confirmed sandbox backend.
+
+### Customer payment safety and recovery
+
+- A user must confirm before initializing a deposit or submitting a withdrawal. A cashier opens only via an explicit link in a new tab.
+- No POST requests are automatically replayed. A local, account-scoped marker (UUID, amount, reference) is written before financial initiation and preserved across reloads. Web Locks prevent simultaneous initiation from same-origin browser tabs where supported. If locking/storage is unavailable, writes fail closed.
+- The deposit backend's initiation contract does not accept a client idempotency key. If the response is lost the local marker blocks further initiation until the outcome is investigated. The local UUID is not a server deposit reference. Save the actual DEP reference when available. A checkout URL is not persisted; if the server GET does not return it after reload, use support/status lookup rather than creating a duplicate order.
+- Withdrawal retry uses exactly the same original key, amount and beneficiary while the form remains open. The full bank account and beneficiary name remain only in transient component memory, never in browser storage. After navigating away/reloading, use withdrawal history or the saved request key to investigate; no automatic retry with a reconstructed account.
+- Clear a matched saved request only after the backend reports a terminal status, or explicitly confirm with support before removing an unresolved local marker. Clearing cannot cancel or refund an operation. Browser storage/locking cannot protect different devices, cleared storage, direct APIs, or production settlement: server-side idempotency/authorization and reconciliation are essential.
+- Authentication credentials remain in memory. Logout does not erase non-secret payment recovery markers; they are scoped to the original customer. No provider keys or callback secrets belong in VITE_* settings.
+
+### Consolidated live wallet tests
+
+Start both development servers, then from frontend:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-CustomerWallet.ps1
+```
+
+Default checks read wallet/history/details and send only denied or invalid initiation requests; no successful order or payout is initiated. Record-dependent checks can skip on an empty account. Some customer role and GET response checks are newly added and must be confirmed on your machine.
+
+Optional sandbox provider checks (no new deposit or payout; verify previously successful sandbox records only):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-CustomerWallet.ps1 -SandboxProviderChecks
+```
+
+To additionally check a specific authorized sandbox beneficiary:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-CustomerWallet.ps1 -SandboxProviderChecks -VerifyBankAccount
+```
+
+Type SANDBOX when prompted. The script checks both server report environments before calling provider endpoints. Use only authorized sandbox bank data; the account is prompted with masked input and beneficiary details are not printed.
+
+### Manual sandbox flow
+
+1. Confirm backend environments and configure frontend sandbox flag and approved origin.
+2. Customer > Wallet > Deposits. Enter a permitted test amount, review, cancel once, then initialize only if you intend to create a sandbox order. Open the approved cashier and complete payment using sandbox data.
+3. Return to the app. Use the DEP reference and Verify with OPay. Confirm the server reports successful and the wallet credits once; repeat verification and confirm the wallet is unchanged.
+4. Customer > Withdrawals. Load supported banks, select an authorized sandbox beneficiary, verify account, review the amount and confirm only if you intend to create a sandbox payout.
+5. Use the WDR reference, verify status, confirm balance/ledger and recheck without making another payout. Pending/unknown/failed statuses do not imply a successful payout or an immediate refund.
+6. Repeat the prior frontend and backend regression tests. Admin invoice/receipt PDF generation and video streaming remain scheduled for later lessons; no production credentials or new payment gateways are enabled here.
+
 ## Git
 
 ```powershell
@@ -193,7 +282,7 @@ git add frontend
 git diff --cached --stat
 git diff --cached --check
 git diff --cached --name-only
-git commit -m "feat: add customer catalogue rental checkout library and invoices"
+git commit -m "feat: add customer wallet OPay sandbox deposits and withdrawals"
 git push origin main
 git status
 git log -1 --oneline

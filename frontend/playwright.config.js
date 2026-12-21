@@ -15,6 +15,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'npm run dev -- --port 5174',
+    env: { VITE_API_BASE_URL: '/api/v1', VITE_OPAY_SANDBOX_ENABLED: 'true', VITE_OPAY_CHECKOUT_ORIGINS: 'https://sandbox-cashier.example.test' },
     url: 'http://localhost:5174',
     reuseExistingServer: false,
     timeout: 60000,

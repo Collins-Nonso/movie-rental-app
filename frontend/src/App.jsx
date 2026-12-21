@@ -7,6 +7,11 @@ import { Loading } from './components/Status.jsx';
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
 import AccountPage from './pages/AccountPage.jsx';
 import CustomerLayout from './layouts/CustomerLayout.jsx';
+const CustomerWallet = lazy(() => import('./pages/CustomerWallet.jsx'));
+const CustomerDeposits = lazy(() => import('./pages/CustomerDeposits.jsx'));
+const CustomerDepositDetails = lazy(() => import('./pages/CustomerDeposits.jsx').then(m=>({default:m.CustomerDepositDetails})));
+const CustomerWithdrawals = lazy(() => import('./pages/CustomerWithdrawals.jsx'));
+const CustomerWithdrawalDetails = lazy(() => import('./pages/CustomerWithdrawals.jsx').then(m=>({default:m.CustomerWithdrawalDetails})));
 const CustomerHome = lazy(() => import('./pages/CustomerHome.jsx'));
 const CustomerCatalogue = lazy(() => import('./pages/CustomerCatalogue.jsx'));
 const CustomerMovieDetails = lazy(() => import('./pages/CustomerMovieDetails.jsx'));
@@ -54,6 +59,11 @@ export default function App() {
         <Route path="rentals/:id" element={<Suspense fallback={<Loading/>}><CustomerRecordDetails resource="rentals"/></Suspense>} />
         <Route path="invoices" element={<Suspense fallback={<Loading/>}><CustomerRecords key="invoices" resource="invoices"/></Suspense>} />
         <Route path="invoices/:id" element={<Suspense fallback={<Loading/>}><CustomerRecordDetails resource="invoices"/></Suspense>} />
+        <Route path="wallet" element={<Suspense fallback={<Loading/>}><CustomerWallet/></Suspense>} />
+        <Route path="deposits" element={<Suspense fallback={<Loading/>}><CustomerDeposits/></Suspense>} />
+        <Route path="deposits/:reference" element={<Suspense fallback={<Loading/>}><CustomerDepositDetails/></Suspense>} />
+        <Route path="withdrawals" element={<Suspense fallback={<Loading/>}><CustomerWithdrawals/></Suspense>} />
+        <Route path="withdrawals/:reference" element={<Suspense fallback={<Loading/>}><CustomerWithdrawalDetails/></Suspense>} />
         <Route path="account" element={<AccountPage/>} />
       </Route>
     </Route>

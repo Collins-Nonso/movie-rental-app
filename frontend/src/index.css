@@ -426,3 +426,37 @@ h1,h2,p { margin: 0; }
   .customer-receipt .detail-intro { flex-wrap:wrap; }
   .customer-workspace .breadcrumb-current { white-space:normal; }
 }
+
+/* Lessons 53-55 customer wallet and OPay sandbox */
+.money-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(270px,.85fr);gap:18px;align-items:start}
+.money-section{display:flex;flex-direction:column;gap:16px;min-width:0}
+.money-section>.panel-heading{margin-bottom:0}
+.money-section h2,.wallet-balance-panel h2{font-size:18px;font-weight:730;color:#1a2c42;letter-spacing:-.25px}
+.wallet-status-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:13px 0;color:var(--muted);font-size:12px}
+.wallet-action-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}
+.wallet-action-row>*{flex:1;white-space:normal}
+.money-quick-link{display:flex;align-items:center;justify-content:space-between;gap:15px;border:1px solid var(--border);border-radius:10px;padding:14px;background:#f9fcfb}
+.money-quick-link strong{display:block;color:#14695f;font-size:14px}.money-quick-link small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.money-form{display:flex;flex-direction:column;gap:14px}
+.money-form .field select{min-height:46px;border:1px solid #d9e2ec;border-radius:9px;padding:10px 12px;background:#fcfdfe;max-width:100%;font-size:14px;color:#17263a}
+.amount-presets{display:flex;flex-wrap:wrap;gap:8px}.amount-presets .button{flex:1}
+.sandbox-notice{display:flex;align-items:flex-start;gap:11px;border:1px solid #e4d8b9;background:#fffaf0;color:#795b27;padding:13px 15px;border-radius:11px;font-size:13px}
+.sandbox-notice svg{flex:none}.sandbox-notice p{margin-top:4px;line-height:1.5}
+.money-pending{display:flex;gap:12px;align-items:flex-start}.money-pending>svg{flex:none}.money-pending>div{min-width:0}.money-pending p{margin-top:5px}
+.money-pending-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.money-pending-actions .button{white-space:normal}
+.reference-lookup{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px}.lookup-error{grid-column:1/-1}
+.beneficiary-confirmed{display:flex;gap:10px;align-items:center;background:#e8f6f0;color:#176755;border:1px solid #c6e8dc;border-radius:9px;padding:12px;overflow-wrap:anywhere}.beneficiary-confirmed svg{flex:none}.beneficiary-confirmed p{font-size:12px;margin-top:4px}
+.cashier-link{align-self:start}
+@media(max-width:1020px){.money-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.reference-lookup{grid-template-columns:minmax(0,1fr)}.reference-lookup>.button{width:100%}.money-section .page-heading{align-items:flex-start}.wallet-action-row>*{flex-basis:135px}.money-pending-actions>*{width:100%}.money-section .detail-fields{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+  .money-section .management-table-scroll{overflow:visible}
+  .money-section .management-table{display:block;min-width:0;width:100%}
+  .money-section .management-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+  .money-section .management-table tbody{display:grid;gap:10px;width:100%}
+  .money-section .management-table tr{display:grid;gap:5px;border:1px solid var(--border);border-radius:10px;padding:11px;background:#fcfdfe}
+  .money-section .management-table td{display:flex;min-width:0;justify-content:space-between;align-items:center;gap:12px;white-space:normal;overflow-wrap:anywhere;border:0;text-align:right;padding:5px 0;font-size:12px}
+  .money-section .management-table td::before{content:attr(data-label);color:#65758a;text-align:left;font-weight:650;flex-shrink:0}
+  .money-section .management-table td[data-label="Actions"]{justify-content:flex-end}
+  .money-section .management-table td[data-label="Actions"]::before{content:none}
+}
