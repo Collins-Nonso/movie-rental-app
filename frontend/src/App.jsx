@@ -6,7 +6,12 @@ import AdminLayout from './layouts/AdminLayout.jsx';
 import { Loading } from './components/Status.jsx';
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
 import AccountPage from './pages/AccountPage.jsx';
-import CustomerHome from './pages/CustomerHome.jsx';
+import CustomerLayout from './layouts/CustomerLayout.jsx';
+const CustomerHome = lazy(() => import('./pages/CustomerHome.jsx'));
+const CustomerCatalogue = lazy(() => import('./pages/CustomerCatalogue.jsx'));
+const CustomerMovieDetails = lazy(() => import('./pages/CustomerMovieDetails.jsx'));
+const CustomerRecords = lazy(() => import('./pages/CustomerRecords.jsx').then(m=>({default:m.CustomerRecords})));
+const CustomerRecordDetails = lazy(() => import('./pages/CustomerRecords.jsx').then(m=>({default:m.CustomerRecordDetails})));
 const AdminMovies = lazy(() => import('./pages/AdminMovies.jsx'));
 const AdminCustomers = lazy(() => import('./pages/AdminCustomers.jsx'));
 const AdminWallets = lazy(() => import('./pages/AdminWallets.jsx'));
@@ -41,7 +46,16 @@ export default function App() {
       </Route>
     </Route>
     <Route element={<ProtectedRoute role="customer" />}>
-      <Route path="/customer" element={<CustomerHome />} />
+      <Route path="/customer" element={<CustomerLayout />}>
+        <Route index element={<Suspense fallback={<Loading/>}><CustomerHome/></Suspense>} />
+        <Route path="movies" element={<Suspense fallback={<Loading/>}><CustomerCatalogue/></Suspense>} />
+        <Route path="movies/:id" element={<Suspense fallback={<Loading/>}><CustomerMovieDetails/></Suspense>} />
+        <Route path="rentals" element={<Suspense fallback={<Loading/>}><CustomerRecords key="rentals" resource="rentals"/></Suspense>} />
+        <Route path="rentals/:id" element={<Suspense fallback={<Loading/>}><CustomerRecordDetails resource="rentals"/></Suspense>} />
+        <Route path="invoices" element={<Suspense fallback={<Loading/>}><CustomerRecords key="invoices" resource="invoices"/></Suspense>} />
+        <Route path="invoices/:id" element={<Suspense fallback={<Loading/>}><CustomerRecordDetails resource="invoices"/></Suspense>} />
+        <Route path="account" element={<AccountPage/>} />
+      </Route>
     </Route>
     <Route path="*" element={<HomeRedirect />} />
   </Routes>;

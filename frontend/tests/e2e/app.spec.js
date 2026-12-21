@@ -132,6 +132,8 @@ test('customer is redirected away from admin route', async ({page}) => {
   // Direct SPA navigation without a full reload.
   await page.evaluate(()=>{ history.pushState({},'', '/admin/dashboard'); dispatchEvent(new PopStateEvent('popstate')); });
   await expect(page).toHaveURL(/\/customer$/);
+  await expect(page.getByRole('heading',{name:'My wallet'})).toBeVisible();
+  await page.getByRole('link',{name:'My account',exact:true}).click();
   await expect(page.getByRole('heading',{name:'My account'})).toBeVisible();
 });
 

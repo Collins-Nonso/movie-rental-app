@@ -1,47 +1,32 @@
-import { useEffect, useState } from 'react';
-import { Wallet, LogOut, RefreshCw } from 'lucide-react';
-import toast from 'react-hot-toast';
-import Brand from '../components/Brand.jsx';
-import AccountPage from './AccountPage.jsx';
+import { useCallback } from 'react';
+import { Link } from 'react-router-dom';
+import { Wallet, Ticket, ReceiptText, ArrowRight, RefreshCw, Clapperboard } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider.jsx';
-import { api, errorMessage, responseData } from '../api/client.js';
-import { formatKobo } from '../utils/format.js';
-import { ErrorPanel, Loading, StatusBadge } from '../components/Status.jsx';
+import { catalogue, walletBalance, customerRecords } from '../api/customer.js';
+import { useAdminQuery } from '../hooks/useAdminQuery.js';
+import { QueryContent } from '../components/AdminTools.jsx';
+import { MovieGrid } from '../components/CustomerMovies.jsx';
+import { publicMovie, rentalTitle } from '../utils/customer.js';
+import { formatKobo,formatDate } from '../utils/format.js';
+import { StatusBadge } from '../components/Status.jsx';
+import { recordId } from '../utils/admin.js';
 
-export default function CustomerHome() {
-  const { signOut } = useAuth();
-  const [busy, setBusy] = useState(false);
-  const [revision, setRevision] = useState(0);
-  const [state, setState] = useState({ loading: true, balance: null, error: '' });
-
-  useEffect(() => {
-    const controller = new AbortController();
-    setState(old => ({ ...old, loading: true, error: '' }));
-    api.get('/wallet/balance', { signal: controller.signal })
-      .then(response => { if (!controller.signal.aborted) setState({ loading: false, balance: responseData(response), error: '' }); })
-      .catch(error => { if (!controller.signal.aborted) setState({ loading: false, balance: null, error: errorMessage(error) }); });
-    return () => controller.abort();
-  }, [revision]);
-
-  async function logout() {
-    setBusy(true);
-    const revoked = await signOut();
-    revoked ? toast.success('Signed out.') : toast.error('Signed out locally. Server logout could not be confirmed.');
-  }
-
-  return <div className="customer-shell">
-    <header className="customer-header"><Brand />
-      <button className="button secondary" onClick={logout} disabled={busy}><LogOut size={17} />Sign out</button>
-    </header>
-    <main className="customer-main">
-      <AccountPage />
-      <section className="panel customer-wallet">
-        <div className="panel-heading"><h2>My wallet</h2><button aria-label="Refresh wallet" className="icon-button" disabled={state.loading} onClick={() => setRevision(n => n + 1)}><RefreshCw size={18} /></button></div>
-        {state.loading && !state.balance && <Loading text="Loading wallet…" />}
-        {state.error && <ErrorPanel message={state.error} retry={() => setRevision(n => n + 1)} />}
-        {state.balance && <div className="balance-hero"><div><span>Available balance</span><strong>{formatKobo(state.balance.balanceKobo)}</strong></div><Wallet size={27} /></div>}
-        {state.balance && <div className="mt-4"><StatusBadge status={state.balance.status} /></div>}
-      </section>
-    </main>
+export default function CustomerHome(){
+  const {user}=useAuth();
+  const wallet=useAdminQuery(walletBalance,'wallet');
+  const movies=useAdminQuery(catalogue,'catalogue');
+  const loadRentals=useCallback(signal=>customerRecords('rentals',{status:'active',page:1,limit:4},signal),[]);
+  const loadInvoices=useCallback(signal=>customerRecords('invoices',{page:1,limit:4},signal),[]);
+  const rentals=useAdminQuery(loadRentals,'active'),invoices=useAdminQuery(loadInvoices,'recent');
+  return <div className="dashboard customer-dashboard">
+    <div className="customer-hero"><div><h1>Welcome back, {user.firstName||'movie lover'}.</h1><p>Find your next movie and manage your rentals in one place.</p><Link className="button primary" to="/customer/movies">Explore movies <ArrowRight size={17}/></Link></div><Clapperboard className="hero-mark" size={125} strokeWidth={1}/></div>
+    <div className="customer-summary">
+      <section className="panel"><div className="panel-heading"><h2>My wallet</h2><button className="icon-button" aria-label="Refresh wallet" onClick={wallet.refresh} disabled={wallet.loading}><RefreshCw size={17}/></button></div>
+        <QueryContent query={wallet}>{balance=><><div className="balance-hero"><div><span>Available balance</span><strong>{formatKobo(balance.balanceKobo)}</strong></div><Wallet size={26}/></div><div className="mt-3"><StatusBadge status={balance.status}/></div></>}</QueryContent></section>
+      <section className="panel"><div className="panel-heading"><h2>My rentals</h2><Ticket size={21} className="customer-accent"/></div><QueryContent query={rentals}>{data=><><strong className="metric-value">{data.total??data.items.length}{data.total===undefined&&data.hasNext?'+':''}</strong><p className="metric-detail">{data.total===undefined?'Active rentals loaded':'Active rentals'}</p><Link className="customer-textlink" to="/customer/rentals">View library <ArrowRight size={15}/></Link></>}</QueryContent></section>
+      <section className="panel"><div className="panel-heading"><h2>My invoices</h2><ReceiptText size={21} className="customer-accent"/></div><QueryContent query={invoices}>{data=><><strong className="metric-value">{data.total??data.items.length}{data.total===undefined&&data.hasNext?'+':''}</strong><p className="metric-detail">{data.total===undefined?'Invoices loaded':'Total invoices'}</p><Link className="customer-textlink" to="/customer/invoices">View invoices <ArrowRight size={15}/></Link></>}</QueryContent></section>
+    </div>
+    <section className="customer-section"><div className="page-heading"><div><h2>Explore movies</h2></div><Link className="button secondary" to="/customer/movies">All movies <ArrowRight size={16}/></Link></div><QueryContent query={movies}>{data=><MovieGrid movies={data.filter(publicMovie).slice(0,4)} empty="No movies currently available."/ >}</QueryContent></section>
+    <section className="panel"><div className="panel-heading"><h2>Active rentals</h2><Link className="customer-textlink" to="/customer/rentals">See library <ArrowRight size={15}/></Link></div><QueryContent query={rentals}>{data=>data.items.length?<div className="customer-recent">{data.items.map(r=><Link key={recordId(r)} to={`/customer/rentals/${recordId(r)}`}><div><strong>{rentalTitle(r)}</strong><small>Ends {formatDate(r.endDate,true)} WAT</small></div><StatusBadge status={r.status}/></Link>)}</div>:<p className="metric-detail">No active rentals. Browse the catalogue to get started.</p>}</QueryContent></section>
   </div>;
 }
