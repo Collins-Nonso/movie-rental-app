@@ -287,3 +287,45 @@ git push origin main
 git status
 git log -1 --oneline
 ```
+
+## Lessons 56–57 — Customer account and admin print documents
+
+### Scope
+- Customer > My account: fetch authoritative profile, edit first/last name and phone, refresh the displayed identity, and explicitly sign out all devices.
+- Email, role, balance, wallet and activation are not editable. Phone clearing and password changes are not implemented because the available API evidence did not establish those contracts. Admin account remains read-only.
+- Admin > Invoices or Transactions > View > Print / save invoice or transaction. A separate protected page fetches the selected record from the backend, verifies identity and integer NGN amount, and renders only that record. Browser Print / Save as PDF opens the system print dialog; choose Save as PDF for a local PDF. No PDF library, tax fields, business registration numbers or new APIs are introduced.
+- A pending/failed transaction is a transaction record, not a receipt or proof of payment. A successful wallet ledger debit is not proof of external bank payout. Existing customer invoice printing is unchanged. No payment/payout records, provider config, backend files, secrets, local request markers or environment files are changed.
+
+### Existing API contracts used
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /auth/me | Current authenticated profile |
+| PATCH | /users/me | Allowlisted changed firstName, lastName, phone |
+| POST | /auth/logout-all | Revoke all current account sessions |
+| GET | /admin/invoices/:id | Admin invoice document |
+| GET | /admin/transactions/:id | Admin wallet transaction document |
+
+A successful profile PATCH is followed by GET /auth/me; a failed/uncertain write is not replayed. Refresh before trying again. Logout-all requires confirmation; if the server cannot confirm revocation, local sign-out still occurs with an explicit warning. Auth credentials remain in memory. Document print previews contain existing customer/transaction information; treat saved PDFs as confidential.
+
+### Local tests
+
+From frontend (backend running in development):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-Frontend.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-AccountDocuments.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-AccountDocuments.ps1 -ExerciseProfileAndSessions
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-BackendRegression.ps1
+```
+
+The optional profile/session test requires TEST confirmation and a dedicated customer; it temporarily changes the name and restores it, revokes all that customer's sessions, and confirms fresh login. It makes no payment requests. Run on isolated development data. Backend regression requires the existing isolated test database/config. The original 57 browser tests plus nine new tests are included, along with 54 unit tests. The 66 browser tests require local Chromium.
+
+### Manual acceptance
+
+1. Customer > My account: edit and save name/phone, refresh, verify displayed identity. Cancel an edit and verify no change. Sign out all devices only when intended.
+2. Admin > Invoices > View > Print / save invoice. Verify invoice number, paid status, amount, transaction/rental links. Print / Save as PDF. Confirm PDF contains only the selected document, no sidebar or dashboard.
+3. Admin > Transactions > View > Print / save transaction. Check exact status, amount and reference. Confirm pending/failed records clearly state that they are not payment proof. Save a PDF and verify its content.
+4. Test at mobile width. Do not use new transactions to test printing; existing records suffice.
+
+Git: stage only the manifest's frontend paths, review the diff, commit and push. No local secrets or environment file changes.

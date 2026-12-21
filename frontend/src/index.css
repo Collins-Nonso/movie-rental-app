@@ -460,3 +460,43 @@ h1,h2,p { margin: 0; }
   .money-section .management-table td[data-label="Actions"]{justify-content:flex-end}
   .money-section .management-table td[data-label="Actions"]::before{content:none}
 }
+
+/* Lessons 56–57: account management and single-record print documents */
+.account-management{display:flex;flex-direction:column;gap:18px;max-width:960px}
+.account-management .page-heading{margin-bottom:0}
+.account-management .account-card{max-width:none}
+.account-identity{min-width:0;overflow-wrap:anywhere}
+.account-action{margin-top:20px;display:flex;justify-content:flex-end}
+.account-edit{margin-top:22px;border-top:1px solid var(--border);padding-top:20px}
+.account-edit h3{font-size:16px;font-weight:700;margin-bottom:16px}
+.account-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.account-success{padding:13px 16px;border:1px solid #a7dbc9;background:#edf9f5;border-radius:10px;color:#166b54;font-size:14px}
+.account-security{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.account-security-row{display:flex;align-items:center;min-width:0;gap:13px;flex:1 1 240px}
+.account-security-icon{display:grid;place-items:center;background:#e8f2ee;color:#176c58;width:46px;height:46px;border-radius:12px;flex-shrink:0}
+.account-security h2{font-weight:700;font-size:16px}.account-security p{font-size:13px;color:var(--muted);margin-top:4px}
+.admin-print-page{max-width:970px;margin:0 auto;min-width:0}
+.print-document{max-width:790px;margin:24px auto;padding:clamp(18px,4vw,44px);background:#fff;color:#17263a;min-width:0;overflow-wrap:anywhere}
+.print-doc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:20px;border-bottom:2px solid #182e46;flex-wrap:wrap}
+.print-doc-brand{display:flex;align-items:center;gap:10px;font-size:19px}.print-doc-status{border:1px solid currentColor;border-radius:5px;padding:5px 11px;font-weight:700;font-size:13px}
+.doc-complete{color:#176d54;background:#eef8f2}.doc-unconfirmed{color:#996417;background:#fff8e8}
+.print-doc-title{margin:25px 0 18px}.print-doc-title h2{font-size:clamp(24px,4vw,32px);font-weight:760;letter-spacing:-.6px}.print-doc-title p{margin-top:6px;color:#607086;font-size:13px}
+.print-doc-warning{padding:12px;border:1px solid #d9ac63;color:#785115;background:#fffaf0;border-radius:6px;margin-bottom:16px;font-size:13px;font-weight:600}
+.print-doc-party{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;margin:20px 0}
+.print-doc-party>div{display:flex;flex-direction:column;gap:4px}.print-doc-party small,.print-doc-fields dt{font-size:12px;color:#64748b}.print-doc-party span{font-size:13px}
+.print-doc-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}.print-doc-table th{background:#f0f4f8;text-align:left;padding:12px}.print-doc-table td{border-bottom:1px solid #dce4ed;padding:16px 12px;vertical-align:top}.print-doc-table th:last-child,.print-doc-table td:last-child{text-align:right;width:40%;font-variant-numeric:tabular-nums}
+.print-doc-total{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 12px;border-bottom:2px solid #182e46}.print-doc-total strong{font-size:clamp(19px,3vw,25px);font-variant-numeric:tabular-nums}
+.print-doc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:24px 0}.print-doc-fields dd{font-size:13px;font-weight:600;margin-top:3px}
+.print-doc-footer{padding-top:16px;border-top:1px solid #dce4ed;color:#64748b;font-size:12px}
+@media(max-width:620px){.account-edit-grid,.print-doc-fields{grid-template-columns:minmax(0,1fr)}.account-action .button,.account-security>.button{width:100%}.print-doc-party{grid-template-columns:1fr}.print-controls .page-actions{flex-wrap:wrap}}
+@media print{
+  body:has(.admin-print-page) {background:#fff!important}
+  .workspace:has(.admin-print-page){display:block!important;min-height:0}
+  .workspace:has(.admin-print-page) .sidebar,.workspace:has(.admin-print-page) .topbar,.workspace:has(.admin-print-page) .sidebar-overlay,.workspace:has(.admin-print-page) .print-controls{display:none!important}
+  .workspace:has(.admin-print-page) .main-content{padding:0!important;max-width:none;margin:0}
+  .admin-print-page{max-width:none}.print-document{page:admin-document;max-width:none;margin:0;padding:0;border:0;box-shadow:none;border-radius:0;color:#111;background:white}
+  .print-doc-head,.print-doc-title,.print-doc-party,.print-doc-total,.print-doc-fields>div,.print-doc-footer{break-inside:avoid}
+  .print-doc-status,.print-doc-warning{color:#111;background:#fff}
+  .print-doc-table th{background:#eee;color:#111}
+  @page admin-document{size:A4;margin:16mm}
+}

@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { Printer } from 'lucide-react';
 import { AdminResource, CustomerCell, ViewRecordButton, displayUser } from '../components/AdminRecords.jsx';
 import { Details } from '../components/AdminTools.jsx';
 import { StatusBadge } from '../components/Status.jsx';
@@ -12,6 +14,7 @@ function InvoiceDetails(r){
     <Details fields={[['Customer',displayUser(r.user)],['Customer email',r.user?.email],['Description',r.description],
       ['Movie',r.rental?.movie?.title??r.movie?.title],['Rental ID',linkedId(r.rental)],['Transaction ID',linkedId(r.transaction)],
       ['Issued',formatDate(r.issuedAt,true)],['Paid',formatDate(r.paidAt,true)],['Created',formatDate(r.createdAt,true)]]}/>
+    <div className="dialog-actions"><Link className="button secondary" to={`/admin/invoices/${encodeURIComponent(recordId(r))}/print`}><Printer size={16}/> Print / save invoice</Link></div>
     <p className="muted-note">Read-only invoice. The backend controls payment and invoice status.</p>
   </>;
 }

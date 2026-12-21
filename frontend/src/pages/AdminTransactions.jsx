@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { Printer } from 'lucide-react';
 import { recordId } from '../utils/admin.js';
 import { formatDate, formatKobo, label } from '../utils/format.js';
 import { StatusBadge } from '../components/Status.jsx';
@@ -12,6 +14,7 @@ function TransactionDetails(record) {
       ['Wallet ID',typeof record.wallet==='string'?record.wallet:record.wallet?._id??record.wallet?.id],
       ['Provider',record.provider],['Provider reference',record.providerReference],
       ['Description',record.description],['Created',formatDate(record.createdAt,true)],['Last updated',formatDate(record.updatedAt,true)]]}/>
+    <div className="dialog-actions"><Link className="button secondary" to={`/admin/transactions/${encodeURIComponent(recordId(record))}/print`}><Printer size={16}/> Print / save transaction</Link></div>
     <p className="muted-note">Transactions are read-only. Payment verification and reconciliation are handled by the backend.</p>
   </>;
 }
