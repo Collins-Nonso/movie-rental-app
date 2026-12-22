@@ -149,7 +149,7 @@ test('rental library filters paginates and shows expired details without playbac
   await page.getByRole('button',{name:'Next'}).click();await expect(page.getByText('12 records · Page 2 of 2')).toBeVisible();await expect(page.getByRole('button',{name:'Next'})).toBeDisabled();
   await page.getByRole('button',{name:'Previous'}).click();await page.getByRole('link',{name:/The Last Journey/}).click();
   await expect(page.getByRole('heading',{name:'The Last Journey'})).toBeVisible();await expect(page.getByText('Expired',{exact:true})).toBeVisible();
-  await expect(page.getByText(/Video playback is not part/)).toBeVisible();expect(m.requests.some(r=>r.path==='/rentals'&&r.params.status==='expired'&&r.params.page==='2')).toBe(true);
+  await expect(page.getByRole('link',{name:'Watch movie'})).toHaveCount(0);expect(m.requests.some(r=>r.path==='/rentals'&&r.params.status==='expired'&&r.params.page==='2')).toBe(true);
 });
 test('invoice and linked rental details are read-only; missing owned record shows server error',async({page})=>{
   await mock(page,{existing:true});await login(page);await page.getByRole('link',{name:'My invoices',exact:true}).click();

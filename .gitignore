@@ -1,4 +1,4 @@
-﻿# Environment variables and secrets
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
@@ -35,3 +35,6 @@ desktop.ini
 *.p12
 *.pfx
 secrets/
+
+# Private uploaded movie files (never commit)
+/backend/private-media/

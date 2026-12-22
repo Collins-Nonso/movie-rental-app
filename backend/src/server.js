@@ -1,4 +1,6 @@
-﻿require("dotenv").config();
+require("dotenv").config();
+const MovieMedia = require("./models/MovieMedia");
+const PlaybackProgress = require("./models/PlaybackProgress");
 const Rental = require("./models/Rental");
 const Invoice = require("./models/Invoice");
 const Wallet = require("./models/Wallet");
@@ -89,6 +91,10 @@ const startServer = async () => {
 
     await AdminAuditLog.init();
     await AdminAuditLog.createIndexes();
+
+    await MovieMedia.init();
+    await PlaybackProgress.init();
+    await PlaybackProgress.createIndexes();
 
     startRentalExpirationJob();
 

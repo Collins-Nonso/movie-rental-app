@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Film, Plus, Pencil, Archive } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { listMovies, movieDetails, createMovie, updateMovie, archiveMovie } from '../api/admin.js';
@@ -102,7 +103,7 @@ export default function AdminMovies() {
           <td><div className="record-name"><span className="record-icon"><Film size={19}/></span><div><strong>{movie.title}</strong><small>{movie.genres?.join(', ')||'—'}</small></div></div></td>
           <td>{movie.releaseYear||'—'}</td><td className="amount-cell">{formatKobo(movie.rentalPriceKobo)}</td><td>{movie.rentalDurationHours??'—'} h</td>
           <td><StatusBadge status={movie.isPublished?'published':'draft'}/></td><td><StatusBadge status={movie.isAvailable?'available':'unavailable'}/></td>
-          <td><div className="table-actions"><button className="button secondary compact" aria-label={`Edit ${movie.title}`} onClick={()=>setEditor({id:recordId(movie)})}><Pencil size={14}/> Edit</button>
+          <td><div className="table-actions"><Link className="button secondary compact" aria-label={`Manage video for ${movie.title}`} to={`/admin/movies/${recordId(movie)}/media`}><Film size={14}/> Media</Link><button className="button secondary compact" aria-label={`Edit ${movie.title}`} onClick={()=>setEditor({id:recordId(movie)})}><Pencil size={14}/> Edit</button>
             <button className="button secondary compact danger-text" aria-label={`Archive ${movie.title}`} onClick={()=>setArchive(movie)}><Archive size={14}/> Archive</button></div></td>
         </tr>}/>
         <PageControls page={current} count={rows.length} total={matches.length} totalPages={Math.ceil(matches.length/limit)} hasNext={current*limit<matches.length} onPage={setPage}/></>;

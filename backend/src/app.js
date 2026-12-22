@@ -1,4 +1,4 @@
-﻿const express = require("express");
+const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const morgan = require("morgan");
@@ -14,6 +14,8 @@ const withdrawalRoutes = require(
   "./routes/withdrawalRoutes"
 );
 const adminRoutes = require("./routes/adminRoutes");
+
+const streamingRoutes = require("./routes/streamingRoutes");
 
 const app = express();
 
@@ -85,6 +87,8 @@ if (process.env.NODE_ENV === "development") {
 }
 
 app.use("/api/v1/admin", adminRoutes);
+
+app.use("/api/v1/streaming", streamingRoutes);
 
 // Handle unknown routes
 app.use((req, res) => {

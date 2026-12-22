@@ -348,3 +348,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-Frontend.ps1
 ```
 
 Expected 58 unit tests and 71 browser tests. The build and unit tests passed in the packaging environment; the local browser suite must be run on a machine with Playwright Chromium available. Check the login and register pages, both dashboards, tables, dialogs and chart text in dark mode. Switch back to light mode, refresh, and confirm the preference is retained. Verify invoice and transaction print previews remain white. If the old tab icon is cached, hard-refresh (Ctrl+F5). The existing backend regression and live scripts still apply.
+
+## Movie Shop private playback — Lessons 58–60
+
+- Admin Movies → Media: upload a licensed MP4 (up to 512 MiB), or explicitly replace its current version.
+- Customer My rentals → rental details → Watch movie: active, owned rentals only. My rentals and invoices remain unchanged.
+- Watch history shows latest 50 saved viewing records, including expired rentals; expired playback is refused. Position is saved every 15 seconds while playing and on pause/end. Reopen the player after replacing media.
+- Private files: `backend/private-media/` (ignored by Git; back up separately). Never expose this directory through Express static hosting, a CDN, or the web server. Original and superseded media remain private; capacity/retention and safe cleanup need a later deployment plan.
+- Use same-origin `/api/v1` proxy (already configured in Vite), HTTPS in production and a persistent private volume. No separate env keys or dependency changes. MP4 container structure is checked, not full decoding, copyright, or malware scanning. Use web-optimized H.264/AAC files you have rights to distribute. This is progressive MP4 playback, not DRM, HLS or adaptive bitrate.
+- Upload the video before publishing/renting a title; checkout is unchanged and does not block movies without video. The player displays an unavailable-video error when media has not been uploaded.
+- New playback history is per rental and media revision. Replacing a video resets its current resume position; old versions remain in history. Concurrent progress writes use last-write-wins semantics.
+- Verify with `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-Lessons58-60.ps1 -Integration -Regression` (requires configured isolated backend/.env.test and installed backend dependencies).

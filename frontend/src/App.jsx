@@ -17,6 +17,9 @@ const CustomerCatalogue = lazy(() => import('./pages/CustomerCatalogue.jsx'));
 const CustomerMovieDetails = lazy(() => import('./pages/CustomerMovieDetails.jsx'));
 const CustomerRecords = lazy(() => import('./pages/CustomerRecords.jsx').then(m=>({default:m.CustomerRecords})));
 const CustomerRecordDetails = lazy(() => import('./pages/CustomerRecords.jsx').then(m=>({default:m.CustomerRecordDetails})));
+const AdminMedia = lazy(() => import("./pages/AdminMedia.jsx"));
+const CustomerPlayer = lazy(() => import("./pages/CustomerPlayer.jsx"));
+const CustomerHistory = lazy(() => import("./pages/CustomerPlayer.jsx").then(m=>({default:m.CustomerHistory})));
 const AdminMovies = lazy(() => import('./pages/AdminMovies.jsx'));
 const AdminCustomers = lazy(() => import('./pages/AdminCustomers.jsx'));
 const AdminWallets = lazy(() => import('./pages/AdminWallets.jsx'));
@@ -40,6 +43,7 @@ export default function App() {
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<Suspense fallback={<Loading text="Loading dashboard…" />}><Dashboard /></Suspense>} />
         <Route path="movies" element={<Suspense fallback={<Loading/>}><AdminMovies/></Suspense>} />
+        <Route path="movies/:id/media" element={<Suspense fallback={<Loading/>}><AdminMedia/></Suspense>} />
         <Route path="customers" element={<Suspense fallback={<Loading/>}><AdminCustomers/></Suspense>} />
         <Route path="wallets" element={<Suspense fallback={<Loading/>}><AdminWallets/></Suspense>} />
         <Route path="transactions/:id/print" element={<Suspense fallback={<Loading/>}><AdminDocument kind="transactions"/></Suspense>} />
@@ -60,6 +64,8 @@ export default function App() {
         <Route path="movies/:id" element={<Suspense fallback={<Loading/>}><CustomerMovieDetails/></Suspense>} />
         <Route path="rentals" element={<Suspense fallback={<Loading/>}><CustomerRecords key="rentals" resource="rentals"/></Suspense>} />
         <Route path="rentals/:id" element={<Suspense fallback={<Loading/>}><CustomerRecordDetails resource="rentals"/></Suspense>} />
+        <Route path="rentals/:id/watch" element={<Suspense fallback={<Loading/>}><CustomerPlayer/></Suspense>} />
+        <Route path="history" element={<Suspense fallback={<Loading/>}><CustomerHistory/></Suspense>} />
         <Route path="invoices" element={<Suspense fallback={<Loading/>}><CustomerRecords key="invoices" resource="invoices"/></Suspense>} />
         <Route path="invoices/:id" element={<Suspense fallback={<Loading/>}><CustomerRecordDetails resource="invoices"/></Suspense>} />
         <Route path="wallet" element={<Suspense fallback={<Loading/>}><CustomerWallet/></Suspense>} />

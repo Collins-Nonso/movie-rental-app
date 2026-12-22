@@ -1,13 +1,13 @@
 import { useEffect,useState } from 'react';
 import { NavLink, Link, Outlet, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Film, Ticket, ReceiptText, Wallet, CreditCard, ArrowUpRight, UserCircle, Menu, X, LogOut, ChevronRight } from 'lucide-react';
+import { LayoutDashboard, Film, Ticket, History, ReceiptText, Wallet, CreditCard, ArrowUpRight, UserCircle, Menu, X, LogOut, ChevronRight } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Brand from '../components/Brand.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import { useAuth } from '../auth/AuthProvider.jsx';
 import { fullName,initials } from '../utils/format.js';
 const nav=[['/customer','Overview',LayoutDashboard],['/customer/movies','Movie catalogue',Film],
-  ['/customer/rentals','My rentals',Ticket],['/customer/invoices','My invoices',ReceiptText],['/customer/wallet','Wallet',Wallet],['/customer/deposits','Deposits',CreditCard],['/customer/withdrawals','Withdrawals',ArrowUpRight],['/customer/account','My account',UserCircle]];
+  ['/customer/rentals','My rentals',Ticket],['/customer/history','Watch history',History],['/customer/invoices','My invoices',ReceiptText],['/customer/wallet','Wallet',Wallet],['/customer/deposits','Deposits',CreditCard],['/customer/withdrawals','Withdrawals',ArrowUpRight],['/customer/account','My account',UserCircle]];
 export default function CustomerLayout(){
   const {user,signOut}=useAuth();
   const [open,setOpen]=useState(false),[busy,setBusy]=useState(false);
