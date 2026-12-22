@@ -15,7 +15,7 @@ export function ThemeProvider({children}){
   useLayoutEffect(()=>{
     document.documentElement.dataset.theme=theme;
     const meta=document.querySelector('meta[name="theme-color"]');
-    if(meta)meta.content=theme==='dark'?'#05080c':'#fbfcfd';
+    if(meta)meta.content=theme==='dark'?'#101b2a':'#f4f6f9';
   },[theme]);
   useEffect(()=>{
     const media=window.matchMedia?.(mediaQuery);
