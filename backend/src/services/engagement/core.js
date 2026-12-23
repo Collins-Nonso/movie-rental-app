@@ -1,7 +1,7 @@
 'use strict';
 const ID = /^[a-fA-F0-9]{24}$/;
 const kinds = ['favourite', 'watchlist'];
-const eventTypes = ['rental-confirmed','rental-expiring','rental-expired','rental-cancelled','wallet-successful','wallet-failed','wallet-reversed','wallet-cancelled','wallet-closed'];
+const eventTypes = ['announcement','rental-confirmed','rental-expiring','rental-expired','rental-cancelled','wallet-successful','wallet-failed','wallet-reversed','wallet-cancelled','wallet-closed'];
 const EVENT = new RegExp('^(?:'+eventTypes.join('|')+'):[a-f0-9]{24}$');
 const visibleMovie = {isPublished:true,isAvailable:true,isDeleted:{$ne:true}};
 const movieFields = 'title description genres releaseYear durationMinutes language posterUrl posterRevision trailerUrl rentalPriceKobo rentalDurationHours isPublished isAvailable isDeleted';

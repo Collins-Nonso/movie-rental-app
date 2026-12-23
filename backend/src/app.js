@@ -94,6 +94,8 @@ app.use("/api/v1/account/email", require("./routes/emailChangeRoutes"));
 
 app.use("/api/v1/engagement", require("./routes/engagementRoutes"));
 
+app.use("/api/v1/operations", require("./routes/operationsRoutes"));
+
 // Handle unknown routes
 app.use((req, res) => {
     res.status(404).json({

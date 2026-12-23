@@ -32,6 +32,10 @@ const AdminRentals = lazy(() => import('./pages/AdminRentals.jsx'));
 const AdminDocument = lazy(() => import('./pages/AdminDocument.jsx'));
 const AdminInvoices = lazy(() => import('./pages/AdminInvoices.jsx'));
 const AdminReports = lazy(() => import('./pages/AdminReports.jsx'));
+const AdminSettings=lazy(()=>import('./pages/AdminSettings.jsx'));
+const AdminAnnouncements=lazy(()=>import('./pages/AdminAnnouncements.jsx'));
+const AdminReviews=lazy(()=>import('./pages/AdminReviews.jsx'));
+const SupportCentre=lazy(()=>import('./pages/SupportCentre.jsx'));
 const AdminAuditLogs = lazy(() => import('./pages/AdminAuditLogs.jsx'));
 export default function App() {
   return <Routes>
@@ -55,6 +59,10 @@ export default function App() {
         <Route path="rentals" element={<Suspense fallback={<Loading/>}><AdminRentals/></Suspense>} />
         <Route path="invoices" element={<Suspense fallback={<Loading/>}><AdminInvoices/></Suspense>} />
         <Route path="reports" element={<Suspense fallback={<Loading/>}><AdminReports/></Suspense>} />
+        <Route path="settings" element={<Suspense fallback={<Loading/>}><AdminSettings/></Suspense>} />
+        <Route path="announcements" element={<Suspense fallback={<Loading/>}><AdminAnnouncements/></Suspense>} />
+        <Route path="reviews" element={<Suspense fallback={<Loading/>}><AdminReviews/></Suspense>} />
+        <Route path="support" element={<Suspense fallback={<Loading/>}><SupportCentre key="admin" admin/></Suspense>} />
         <Route path="audit-logs" element={<Suspense fallback={<Loading/>}><AdminAuditLogs/></Suspense>} />
         <Route path="account" element={<AccountPage />} />
       </Route>
@@ -65,6 +73,7 @@ export default function App() {
         <Route path="movies" element={<Suspense fallback={<Loading/>}><CustomerCatalogue/></Suspense>} />
         <Route path="movies/:id" element={<Suspense fallback={<Loading/>}><CustomerMovieDetails/></Suspense>} />
         <Route path="saved" element={<Suspense fallback={<Loading/>}><CustomerSaved/></Suspense>} />
+        <Route path="support" element={<Suspense fallback={<Loading/>}><SupportCentre key="customer"/></Suspense>} />
         <Route path="notifications" element={<Suspense fallback={<Loading/>}><CustomerNotifications/></Suspense>} />
         <Route path="rentals" element={<Suspense fallback={<Loading/>}><CustomerRecords key="rentals" resource="rentals"/></Suspense>} />
         <Route path="rentals/:id" element={<Suspense fallback={<Loading/>}><CustomerRecordDetails resource="rentals"/></Suspense>} />

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, UserCircle, Menu, X, LogOut, ChevronRight, ShieldCheck, Film, Users, Wallet, ArrowLeftRight, CreditCard, Ticket, ReceiptText, ChartColumn, ScrollText } from 'lucide-react';
+import { LayoutDashboard, UserCircle, Menu, X, LogOut, ChevronRight, ShieldCheck, Film, Users, Wallet, ArrowLeftRight, CreditCard, Ticket, ReceiptText, ChartColumn, ScrollText, Settings, Bell, Star, LifeBuoy } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Brand from '../components/Brand.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
@@ -18,6 +18,10 @@ const navigation = [
   { path: '/admin/invoices', label: 'Invoices', Icon: ReceiptText },
   { path: '/admin/reports', label: 'Reports', Icon: ChartColumn },
   { path: '/admin/audit-logs', label: 'Audit logs', Icon: ScrollText },
+  { path: '/admin/settings', label: 'System settings', Icon: Settings },
+  { path: '/admin/announcements', label: 'Announcements', Icon: Bell },
+  { path: '/admin/reviews', label: 'Review moderation', Icon: Star },
+  { path: '/admin/support', label: 'Support tickets', Icon: LifeBuoy },
   { path: '/admin/account', label: 'My account', Icon: UserCircle },
 ];
 

@@ -12,6 +12,7 @@ async function main(){
   let server,connected=false,count=0;
   const pass=name=>{console.log('PASS: '+name);count++;};
   const [customer,other,admin,cs,os,as,movie,draft,rental,wallet,tx]=Array.from({length:11},()=>new mongoose.Types.ObjectId());
+  process.env.MOVIE_SHOP_SETTINGS_TEST_KEY='test-'+String(customer);
   const users=[customer,other,admin],movies=[movie,draft],sessions=[cs,os,as];
   try{
     await connect();connected=true;
@@ -52,10 +53,10 @@ async function main(){
     const reviewed=await call(path,200,o);assert.equal(reviewed.count,1);assert.equal(reviewed.average,5);assert.equal(reviewed.ownReview,null);assert.equal(reviewed.reviews[0].comment,'Updated');assert.equal(reviewed.reviews[0].user,undefined);assert.equal(reviewed.reviews[0]._id,undefined);pass('One editable review per renter; public summary omits identity');
     await call(review,200,o,'DELETE');assert.equal(await Review.countDocuments({movie}),1);
     await call(review,200,c,'DELETE');assert.equal(await Review.countDocuments({movie}),0);pass('Deletion scoped to owner');
-    const feed=await call('/notifications',200,c);assert.equal(feed.unreadCount,3);assert.equal((await call('/notifications',200,o)).unreadCount,0);
-    const keys=feed.items.map(x=>x.key);await call('/notifications/read',404,o,'PUT',{keys:[keys[0]]});pass('Notification visibility and receipt ownership');
+    const feed=await call('/notifications',200,c),fixtureEvents=feed.items.filter(x=>x.key.endsWith(':'+rental)||x.key.endsWith(':'+tx));assert.equal(fixtureEvents.filter(x=>!x.read).length,3);
+    const keys=fixtureEvents.map(x=>x.key);assert.ok(!(await call('/notifications',200,o)).items.some(x=>keys.includes(x.key)));await call('/notifications/read',404,o,'PUT',{keys:[keys[0]]});pass('Notification visibility and receipt ownership');
     await Promise.all([call('/notifications/read',200,c,'PUT',{keys}),call('/notifications/read',200,c,'PUT',{keys})]);
-    assert.equal((await call('/notifications',200,c)).unreadCount,0);assert.equal(await Receipt.countDocuments({user:customer}),3);assert.equal((await Wallet.findById(wallet)).balanceKobo,0);pass('Read operations idempotent and wallet untouched');
+    assert.ok((await call('/notifications',200,c)).items.filter(x=>keys.includes(x.key)).every(x=>x.read));assert.equal(await Receipt.countDocuments({user:customer}),3);assert.equal((await Wallet.findById(wallet)).balanceKobo,0);pass('Read operations idempotent and wallet untouched');
     console.log('ALL '+count+' ENGAGEMENT INTEGRATION CHECKS PASSED');
   }finally{
     if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}

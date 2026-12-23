@@ -755,3 +755,25 @@ h1,h2,p { margin: 0; }
 .engagement-dot { position:absolute; inset-block-start:-.25rem; inset-inline-end:-.25rem; background:#be123c; color:white; font-size:.65rem; border-radius:2rem; padding:.1rem .3rem; line-height:1.3; }
 .engagement-message { color:inherit; border-left:3px solid #d97706; padding:.5rem; }
 @media(max-width:550px){ .engagement-notice { flex-wrap:wrap; } .engagement-notice>div{flex-basis:70%;} .engagement-panel .panel-heading{flex-wrap:wrap;} }
+
+/* Operations and support */
+.ops-panel,.ops-form{display:grid;gap:1rem;min-width:0;padding:clamp(1rem,3vw,1.5rem)}
+.ops-form .button,.ops-panel>.button,.ops-record>.button{justify-self:start}
+.ops-form h2,.ops-panel h2{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.ops-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.ops-check{display:flex;align-items:center;gap:.65rem;cursor:pointer}
+.ops-check input{accent-color:#0d9488;width:18px;height:18px;flex-shrink:0}
+.ops-list,.ops-thread{display:grid;gap:.75rem;min-width:0}
+.ops-record,.ops-bubble,.ops-faq{display:grid;gap:.5rem;border:1px solid var(--border);padding:1rem;border-radius:.75rem;min-width:0;overflow-wrap:anywhere}
+.ops-record-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem;flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+.ops-record-head>div{min-width:0}
+.ops-record p,.ops-bubble p,.ops-faq p,.ops-message{white-space:pre-wrap;overflow-wrap:anywhere}
+.ops-record small,.ops-bubble small,.ops-record-head small{display:block;color:var(--muted)}
+.ops-pill{font-size:.8rem;font-weight:650;padding:.3rem .6rem;border:1px solid var(--border);border-radius:999px;white-space:nowrap;text-transform:capitalize}
+.ops-message{padding:.7rem;border-inline-start:3px solid #0d9488;border-radius:.25rem}
+.ops-error{border-inline-start-color:#dc2626}
+.ops-bubble{max-width:90%;justify-self:start;background:var(--surface)}
+.ops-admin-bubble{justify-self:end;border-inline-start:3px solid #0d9488}
+.ops-faq summary{cursor:pointer;font-weight:650}
+.ops-faq p{margin-top:.7rem}
+@media(max-width:560px){.ops-columns{grid-template-columns:1fr}.ops-bubble{max-width:100%}}

@@ -35,11 +35,12 @@ export default function MovieEngagement({id}){
     </div>
     <div className="panel-heading"><h2>Ratings and reviews</h2><span className="engagement-rating"><Star size={18} fill="currentColor"/> {data.count?Number(data.average).toFixed(1)+' / 5 · '+data.count+' rating'+(data.count===1?'':'s'):'Not rated yet'}</span></div>
     {message&&<p className="engagement-message" role="status">{message}</p>}
+    {data.ownReview?.hidden&&<p className="muted-note">Your review is hidden by moderation. Editing it does not make it public.</p>}
     {data.canReview?<form className="engagement-form" onSubmit={e=>{e.preventDefault();act(v=>saveReview(id,rating,comment,v));}}>
       <label htmlFor="movie-rating">Your rating</label><select id="movie-rating" value={rating} onChange={e=>setRating(Number(e.target.value))} disabled={busy}>{[5,4,3,2,1].map(n=><option key={n} value={n}>{n} {n===1?'star':'stars'}</option>)}</select>
       <label htmlFor="movie-review">Your review (optional)</label><textarea id="movie-review" rows={3} maxLength={500} value={comment} onChange={e=>setComment(e.target.value)} disabled={busy} placeholder="Share your experience with this movie."/>
       <div className="engagement-actions"><button className="button primary" disabled={busy} type="submit">{data.ownReview?'Update review':'Submit review'}</button>{data.ownReview&&<button type="button" className="button secondary" disabled={busy} onClick={()=>act(v=>removeReview(id,v))}>Delete my review</button>}</div>
-    </form>:<><p className="muted-note">Rent this movie to leave a verified review.</p>{data.ownReview&&<button className="button secondary" disabled={busy} onClick={()=>act(v=>removeReview(id,v))}>Delete my review</button>}</>}
+    </form>:<><p className="muted-note">{data.reviewsEnabled===false?'Review submissions are currently paused.':'Rent this movie to leave a verified review.'}</p>{data.ownReview&&<button className="button secondary" disabled={busy} onClick={()=>act(v=>removeReview(id,v))}>Delete my review</button>}</>}
     <div className="engagement-reviews">{data.reviews.map((review,index)=><article className="engagement-review" key={review.updatedAt+':'+index}><strong>Verified renter · {review.rating}/5</strong><small>{new Date(review.updatedAt).toLocaleDateString()}</small>{review.comment&&<p>{review.comment}</p>}</article>)}</div>
     {!data.reviews.length&&<p className="muted-note">Be the first verified renter to leave a review.</p>}
     {data.count>data.reviews.length&&<p className="muted-note">Showing the latest {data.reviews.length} reviews.</p>}
