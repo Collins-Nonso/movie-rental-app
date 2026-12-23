@@ -92,6 +92,8 @@ app.use("/api/v1/streaming", streamingRoutes);
 app.use("/api/v1/images", require("./routes/imageRoutes"));
 app.use("/api/v1/account/email", require("./routes/emailChangeRoutes"));
 
+app.use("/api/v1/engagement", require("./routes/engagementRoutes"));
+
 // Handle unknown routes
 app.use((req, res) => {
     res.status(404).json({

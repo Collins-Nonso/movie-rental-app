@@ -1,17 +1,19 @@
 import { useEffect,useState } from 'react';
 import { NavLink, Link, Outlet, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Film, Ticket, History, ReceiptText, Wallet, CreditCard, ArrowUpRight, UserCircle, Menu, X, LogOut, ChevronRight } from 'lucide-react';
+import { LayoutDashboard, Film, Ticket, History, ReceiptText, Wallet, CreditCard, ArrowUpRight, UserCircle, Menu, X, LogOut, ChevronRight, Bookmark, Bell } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Brand from '../components/Brand.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import { useAuth } from '../auth/AuthProvider.jsx';
+import {useNotifications} from '../hooks/useNotifications.js';
 import ProfileMenu from '../components/ProfileMenu.jsx';
 const nav=[['/customer','Overview',LayoutDashboard],['/customer/movies','Movie catalogue',Film],
-  ['/customer/rentals','My rentals',Ticket],['/customer/history','Watch history',History],['/customer/invoices','My invoices',ReceiptText],['/customer/wallet','Wallet',Wallet],['/customer/deposits','Deposits',CreditCard],['/customer/withdrawals','Withdrawals',ArrowUpRight],['/customer/account','My account',UserCircle]];
+  ['/customer/saved','Saved movies',Bookmark],['/customer/rentals','My rentals',Ticket],['/customer/history','Watch history',History],['/customer/invoices','My invoices',ReceiptText],['/customer/wallet','Wallet',Wallet],['/customer/deposits','Deposits',CreditCard],['/customer/withdrawals','Withdrawals',ArrowUpRight],['/customer/notifications','Notifications',Bell],['/customer/account','My account',UserCircle]];
 export default function CustomerLayout(){
   const {user,signOut}=useAuth();
   const [open,setOpen]=useState(false),[busy,setBusy]=useState(false);
   const location=useLocation();
+  const noticeFeed=useNotifications(user?.id||user?._id,location.pathname);
   useEffect(()=>setOpen(false),[location.pathname]);
   useEffect(()=>{
     if(!open)return;
@@ -30,8 +32,8 @@ export default function CustomerLayout(){
     </aside>
     <div className="workspace-main">
       <header className="topbar"><div className="topbar-left"><button className="menu-toggle icon-button" aria-label="Open navigation" aria-expanded={open} onClick={()=>setOpen(true)}><Menu size={24}/></button><span className="breadcrumb-root">My workspace</span><ChevronRight size={15} className="breadcrumb-arrow"/><span className="breadcrumb-current">{current?.[1]||'Overview'}</span></div>
-        <div className="topbar-actions"><ThemeToggle/><ProfileMenu user={user} onLogout={logout} busy={busy}/></div></header>
-      <main className="main-content"><Outlet/></main>
+        <div className="topbar-actions"><Link className="icon-button engagement-bell" to="/customer/notifications" aria-label="Open notifications"><Bell size={20}/>{noticeFeed.data?.unreadCount>0&&<span className="engagement-dot" aria-label={noticeFeed.data.unreadCount+' unread notifications'}>{noticeFeed.data.unreadCount}</span>}</Link><ThemeToggle/><ProfileMenu user={user} onLogout={logout} busy={busy}/></div></header>
+      <main className="main-content"><Outlet context={{noticeFeed}}/></main>
     </div>
   </div>;
 }

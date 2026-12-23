@@ -368,3 +368,11 @@ Expected 58 unit tests and 71 browser tests. The build and unit tests passed in 
 - Backend email verification uses Resend HTTP API. Configure `RESEND_API_KEY` and `MOVIE_SHOP_EMAIL_FROM` in ignored backend/.env with a verified sender. No dependency changes. With no configuration, email changes fail closed. The integration test substitutes an in-process fake sender and does not send real email.
 - Top-right user button opens profile menu with account, workspace links, logout. All payment/rental access rules retained. Use licensed media/trailers and providers that allow embedding.
 - Run `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-MediaAccount.ps1 -Integration -Regression` with an isolated backend/.env.test.
+
+### Lessons 61–63: customer engagement
+
+- Customer **Saved movies** has independent favourites and watchlist tabs. A published, available movie may be saved from its details page; unavailable movies are hidden from saved lists without deleting the preference.
+- **Ratings and reviews** lets a customer with an active/expired, started rental create, edit, or delete one rating (1–5) and optional review (500 characters) per movie. Other customers see an anonymous aggregate and the latest 20 reviews. No email, name, account ID or wallet details are returned. This is not yet a moderation workflow.
+- **Notifications** shows the latest 30 derived rental and terminal wallet ledger events from recent records. Rental expiry reminders appear within six hours. Read markers persist server-side. Updates are fetched on navigation or every minute; this is an in-app feed, not push/email or a permanent notification history.
+- Routes under `/api/v1/engagement` are customer-only. No gateway requests, financial writes, or new dependencies are introduced.
+- Run `powershell -NoProfile -ExecutionPolicy Bypass -File .\frontend\scripts\Test-Lessons61-63.ps1 -Integration -Regression` from the repository root with an isolated `backend/.env.test`. Confirm each test database prompt only after checking the target. Browser tests use one worker and a 60-second timeout to reduce resource contention.

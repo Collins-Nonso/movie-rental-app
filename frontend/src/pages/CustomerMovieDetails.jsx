@@ -8,6 +8,7 @@ import { checkoutRental,movieById,walletBalance } from '../api/customer.js';
 import { errorMessage } from '../api/client.js';
 import { useAdminQuery } from '../hooks/useAdminQuery.js';
 import { Dialog,Details,QueryContent } from '../components/AdminTools.jsx';
+import MovieEngagement from '../components/MovieEngagement.jsx';
 import MovieTrailer from '../components/MovieTrailer.jsx';
 import { Poster } from '../components/CustomerMovies.jsx';
 import { ErrorPanel,StatusBadge } from '../components/Status.jsx';
@@ -77,6 +78,7 @@ function MovieDetails({id,userId}){
         <button className="button primary checkout-button" disabled={!eligible||busy} onClick={()=>{setError('');setQuote(m);}}>{busy?'Checking out…':retry?'Review previous checkout':'Review checkout'}<Ticket size={17}/></button>
         <p className="muted-note">The server sets the final rental price and controls access. No card or gateway payment is made here.</p>
       </section></div>}</QueryContent>
+    {publicMovie(movie)&&<MovieEngagement key={id} id={id}/>}
     {quote&&<Dialog title={retry?'Confirm previous checkout':'Confirm rental'} onClose={()=>setQuote(null)} busy={busy}>
       <div className="detail-intro"><div><h3>{quote.title}</h3><p>{quote.rentalDurationHours} hours access</p></div><Ticket size={22}/></div>
       <div className="transaction-amount"><span>Current rental price</span><strong>{formatKobo(quote.rentalPriceKobo)}</strong><span>NGN</span></div>

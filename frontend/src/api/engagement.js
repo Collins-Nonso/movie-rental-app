@@ -1,0 +1,10 @@
+import {api,responseData} from './client.js';
+const base='/engagement';
+const movie=id=>base+'/movies/'+encodeURIComponent(id);
+export const engagement=(id,signal)=>api.get(movie(id),{signal}).then(responseData);
+export const savedMovies=(kind,page,signal)=>api.get(base+'/preferences',{params:{kind,page},signal}).then(responseData);
+export const setPreference=(id,kind,enabled,version)=>api.put(movie(id)+'/preference',{kind,enabled},{_sessionVersion:version,_noAutoRetry:true}).then(responseData);
+export const saveReview=(id,rating,comment,version)=>api.put(movie(id)+'/review',{rating,comment},{_sessionVersion:version,_noAutoRetry:true}).then(responseData);
+export const removeReview=(id,version)=>api.delete(movie(id)+'/review',{_sessionVersion:version,_noAutoRetry:true}).then(responseData);
+export const notifications=signal=>api.get(base+'/notifications',{signal}).then(responseData);
+export const markRead=(keys,version)=>api.put(base+'/notifications/read',{keys},{_sessionVersion:version,_noAutoRetry:true}).then(responseData);

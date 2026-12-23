@@ -12,6 +12,8 @@ const CustomerDeposits = lazy(() => import('./pages/CustomerDeposits.jsx'));
 const CustomerDepositDetails = lazy(() => import('./pages/CustomerDeposits.jsx').then(m=>({default:m.CustomerDepositDetails})));
 const CustomerWithdrawals = lazy(() => import('./pages/CustomerWithdrawals.jsx'));
 const CustomerWithdrawalDetails = lazy(() => import('./pages/CustomerWithdrawals.jsx').then(m=>({default:m.CustomerWithdrawalDetails})));
+const CustomerSaved = lazy(() => import('./pages/CustomerSaved.jsx'));
+const CustomerNotifications = lazy(() => import('./pages/CustomerNotifications.jsx'));
 const CustomerHome = lazy(() => import('./pages/CustomerHome.jsx'));
 const CustomerCatalogue = lazy(() => import('./pages/CustomerCatalogue.jsx'));
 const CustomerMovieDetails = lazy(() => import('./pages/CustomerMovieDetails.jsx'));
@@ -62,6 +64,8 @@ export default function App() {
         <Route index element={<Suspense fallback={<Loading/>}><CustomerHome/></Suspense>} />
         <Route path="movies" element={<Suspense fallback={<Loading/>}><CustomerCatalogue/></Suspense>} />
         <Route path="movies/:id" element={<Suspense fallback={<Loading/>}><CustomerMovieDetails/></Suspense>} />
+        <Route path="saved" element={<Suspense fallback={<Loading/>}><CustomerSaved/></Suspense>} />
+        <Route path="notifications" element={<Suspense fallback={<Loading/>}><CustomerNotifications/></Suspense>} />
         <Route path="rentals" element={<Suspense fallback={<Loading/>}><CustomerRecords key="rentals" resource="rentals"/></Suspense>} />
         <Route path="rentals/:id" element={<Suspense fallback={<Loading/>}><CustomerRecordDetails resource="rentals"/></Suspense>} />
         <Route path="rentals/:id/watch" element={<Suspense fallback={<Loading/>}><CustomerPlayer/></Suspense>} />
