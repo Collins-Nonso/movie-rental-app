@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Film, Clock, ArrowUpRight } from 'lucide-react';
+import {publicPoster} from '../utils/media.js';
 import { safePoster } from '../utils/customer.js';
 import { recordId } from '../utils/admin.js';
 import { formatKobo } from '../utils/format.js';
 
 export function Poster({movie,large=false}){
-  const src=safePoster(movie?.posterUrl);
+  const src=publicPoster(movie)||safePoster(movie?.posterUrl);
   const [failed,setFailed]=useState(null);
   return <div className={`movie-poster ${large?'poster-large':''}`}>
     {src&&failed!==src?<img src={src} alt={movie.title?`${movie.title} poster`:'Movie poster'} loading={large?'eager':'lazy'} referrerPolicy="no-referrer" onError={()=>setFailed(src)}/>:<div className="poster-placeholder" aria-hidden="true"><Film size={large?56:35} strokeWidth={1.3}/></div>}

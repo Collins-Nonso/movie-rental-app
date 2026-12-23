@@ -34,6 +34,7 @@ const updateProfile = async (req, res, next) => {
         lastName: user.lastName,
         email: user.email,
         phone: user.phone,
+        avatarRevision: user.avatarRevision || null,
         role: user.role,
         isActive: user.isActive,
         wallet: user.wallet,

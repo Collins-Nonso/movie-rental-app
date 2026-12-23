@@ -1,8 +1,13 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Film, Plus, Pencil, Archive } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { listMovies, movieDetails, createMovie, updateMovie, archiveMovie } from '../api/admin.js';
+import { uploadPoster,removePoster } from '../api/images.js';
+import MovieTrailer from '../components/MovieTrailer.jsx';
+import { usePrivateImage } from '../components/UserAvatar.jsx';
+import { GENRES,genreList,imageFile } from '../utils/media.js';
+import { safePoster } from '../utils/customer.js';
 import { errorMessage } from '../api/client.js';
 import { useAdminQuery } from '../hooks/useAdminQuery.js';
 import { emptyMovie, movieForm, movieMatches, moviePayload, recordId } from '../utils/admin.js';
@@ -14,6 +19,9 @@ function MovieForm({record,onClose,onDone,onBusy}) {
   const [form,setForm]=useState(()=>record?movieForm(record):{...emptyMovie});
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
+  const [poster,setPoster]=useState(null),[remove,setRemove]=useState(false),[preview,setPreview]=useState(null);
+  const existingImage=usePrivateImage(record?'/images/admin/movies/'+recordId(record)+'/poster':null,record?.posterRevision);
+  useEffect(()=>{if(!poster){setPreview(null);return;}const url=URL.createObjectURL(poster);setPreview(url);return()=>URL.revokeObjectURL(url);},[poster]);
   const lock=useRef(false);
   const change=(key,value)=>setForm(old=>({...old,[key]:value}));
   const input=(key,title,props={})=><label className="field"><span>{title}</span><input {...props} value={form[key]} onChange={e=>change(key,e.target.value)}/></label>;
@@ -24,10 +32,17 @@ function MovieForm({record,onClose,onDone,onBusy}) {
     let body;
     try{body=moviePayload(form,record);}catch(err){setError(err.message);return;}
     lock.current=true;setBusy(true);onBusy(true);
+    let saved=false;
     try {
-      if(record)await updateMovie(recordId(record),body);else await createMovie(body);
+      const result=record?await updateMovie(recordId(record),body):await createMovie(body);
+      saved=true;
+      const id=record?recordId(record):recordId(result);
+      if(poster)await uploadPoster(id,poster);
+      else if(remove&&record?.posterRevision)await removePoster(id);
       toast.success(record?'Movie updated.':'Movie created.');onDone();
     } catch(err) {
+      // Movie metadata may already be committed; never recreate it on an image failure.
+      if(saved){toast.error('Movie details saved, but poster change was not confirmed. Reopen Edit movie to retry.');onDone();return;}
       // Do not repeat a write with an unknown outcome automatically.
       setError(errorMessage(err));
       if(!err.response || err.response.status>=500) {
@@ -41,9 +56,17 @@ function MovieForm({record,onClose,onDone,onBusy}) {
     <fieldset disabled={busy} className="movie-form-fields">
       {input('title','Movie title',{required:true,maxLength:200})}
       <label className="field"><span>Description</span><textarea rows={4} required value={form.description} onChange={e=>change('description',e.target.value)}/></label>
-      {input('genres','Genres (comma separated)',{required:true,placeholder:'Drama, Adventure'})}
+      <fieldset className="genre-field"><legend>Genres (select one or more)</legend><div className="genre-options">{[...new Set([...GENRES,...genreList(form.genres)])].map(genre=><label key={genre}><input type="checkbox" checked={genreList(form.genres).includes(genre)} onChange={e=>{const selected=genreList(form.genres);change('genres',e.target.checked?[...selected,genre]:selected.filter(g=>g!==genre));}}/>{genre}</label>)}</div></fieldset>
       <div className="form-pair">{input('releaseYear','Release year',{required:true,type:'number',min:1888,step:1})}{input('durationMinutes','Duration (minutes)',{required:true,type:'number',min:1,step:1})}</div>
       <div className="form-pair">{input('language','Language',{required:true})}{input('posterUrl','Poster URL (optional)',{type:'url',placeholder:'https://…'})}</div>
+      <div className="poster-upload-field"><div className="poster-upload-preview">{(preview||(!remove&&(existingImage||safePoster(form.posterUrl))))?<img src={preview||existingImage||safePoster(form.posterUrl)} alt="Poster preview" referrerPolicy="no-referrer"/>:<Film size={30}/>}</div><div className="poster-upload-controls">
+        <label className="field"><span>Upload movie poster</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{setError('');const file=e.target.files?.[0];if(!file){setPoster(null);return;}try{setPoster(imageFile(file,5*1024*1024));setRemove(false);}catch(err){e.target.value='';setPoster(null);setError(err.message);}}}/></label>
+        <p className="muted-note">JPEG, PNG or WebP, up to 5 MB. An uploaded poster takes priority over the optional URL.</p>
+        {record?.posterRevision&&<label className="media-confirm"><input type="checkbox" checked={remove} disabled={Boolean(poster)} onChange={e=>setRemove(e.target.checked)}/> Remove existing uploaded poster</label>}
+      </div></div>
+      {input('trailerUrl','Trailer link (optional)',{type:'url',placeholder:'https://www.youtube.com/watch?v=…'})}
+      <p className="muted-note">YouTube, Vimeo or direct HTTPS MP4/WebM links play on the movie details page.</p>
+      <MovieTrailer key={form.trailerUrl||'none'} url={form.trailerUrl} title={form.title||'Movie'}/>
       <div className="form-pair">{input('price','Rental price (₦)',{required:true,inputMode:'decimal',placeholder:'1500.00'})}{input('rentalDurationHours','Rental period (hours)',{required:true,type:'number',min:1,step:1})}</div>
       <div className="movie-toggles">
         <label><input type="checkbox" checked={form.isAvailable} onChange={e=>change('isAvailable',e.target.checked)}/> Available for rental</label>
@@ -53,6 +76,11 @@ function MovieForm({record,onClose,onDone,onBusy}) {
     </fieldset>
     <div className="dialog-actions"><button className="button secondary" type="button" onClick={onClose} disabled={busy}>Cancel</button><button className="button primary" type="submit" disabled={busy}>{busy?'Saving…':record?'Save changes':'Create movie'}</button></div>
   </form>;
+}
+function AdminPoster({movie}){
+  const src=usePrivateImage("/images/admin/movies/"+recordId(movie)+"/poster",movie.posterRevision);
+  const image=src||safePoster(movie.posterUrl);
+  return <span className="record-icon admin-poster-thumb">{image?<img src={image} alt="" referrerPolicy="no-referrer"/>:<Film size={19}/>}</span>;
 }
 function MovieEditor({id,onClose,onDone}) {
   const [busy,setBusy]=useState(false);
@@ -100,7 +128,7 @@ export default function AdminMovies() {
         const current=Math.max(1,Math.min(page,Math.ceil(matches.length/limit)));
         const rows=matches.slice((current-1)*limit,current*limit);
         return <><Table columns={['Movie','Release','Rental price','Rental period','Visibility','Availability','Actions']} rows={rows} renderRow={movie=><tr key={recordId(movie)}>
-          <td><div className="record-name"><span className="record-icon"><Film size={19}/></span><div><strong>{movie.title}</strong><small>{movie.genres?.join(', ')||'—'}</small></div></div></td>
+          <td><div className="record-name"><AdminPoster movie={movie}/><div><strong>{movie.title}</strong><small>{movie.genres?.join(', ')||'—'}</small></div></div></td>
           <td>{movie.releaseYear||'—'}</td><td className="amount-cell">{formatKobo(movie.rentalPriceKobo)}</td><td>{movie.rentalDurationHours??'—'} h</td>
           <td><StatusBadge status={movie.isPublished?'published':'draft'}/></td><td><StatusBadge status={movie.isAvailable?'available':'unavailable'}/></td>
           <td><div className="table-actions"><Link className="button secondary compact" aria-label={`Manage video for ${movie.title}`} to={`/admin/movies/${recordId(movie)}/media`}><Film size={14}/> Media</Link><button className="button secondary compact" aria-label={`Edit ${movie.title}`} onClick={()=>setEditor({id:recordId(movie)})}><Pencil size={14}/> Edit</button>

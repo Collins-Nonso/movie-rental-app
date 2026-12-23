@@ -32,6 +32,14 @@ const userSchema = new mongoose.Schema(
       default: null,
     },
 
+    avatarRevision: { type: String, default: null },
+    avatarImage: { type: Buffer, select: false },
+    avatarMime: { type: String, select: false },
+    pendingEmailChange: {
+      type: new mongoose.Schema({ email: String, tokenHash: String, sessionId: String, expiresAt: Date, requestedAt: Date }, { _id: false }),
+      select: false,
+    },
+    emailChangeAttemptAt: { type: Date, select: false },
     password: {
       type: String,
       required: [true, "Password is required"],
@@ -63,6 +71,7 @@ const userSchema = new mongoose.Schema(
       transform: function (doc, ret) {
         delete ret.password;
         delete ret.__v;
+        delete ret.avatarImage; delete ret.avatarMime; delete ret.pendingEmailChange; delete ret.emailChangeAttemptAt;
         return ret;
       },
     },

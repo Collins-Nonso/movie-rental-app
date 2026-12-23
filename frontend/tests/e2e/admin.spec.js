@@ -12,7 +12,7 @@ async function mock(page,{failWalletWrite=false,failFirstMovieList=false,pagedTr
   const requests=[];
   let movieReads=0;
   await page.route('**/api/v1/**',async route=>{
-    const req=route.request(),url=new URL(req.url()),path=url.pathname.replace('/api/v1',''),method=req.method(),body=req.postDataJSON();
+    const req=route.request(),url=new URL(req.url()),path=url.pathname.replace('/api/v1',''),method=req.method(),body=req.headers()['content-type']?.includes('application/json')?req.postDataJSON():null;
     requests.push({path,method,body,params:Object.fromEntries(url.searchParams)});
     const ok=(data,status=200)=>route.fulfill({status,json:{success:true,data}});
     const fail=(status,message)=>route.fulfill({status,json:{success:false,message}});
@@ -27,6 +27,11 @@ async function mock(page,{failWalletWrite=false,failFirstMovieList=false,pagedTr
       movieReads++;
       if(failFirstMovieList&&movieReads===1)return fail(500,'Internal error');
       return ok(movies);
+    }
+    if(path.startsWith('/images/admin/movies/')&&path.endsWith('/poster')){
+      const m=movies.find(m=>m._id===path.split('/')[4]);
+      if(method==='PUT'){m.posterRevision='12345678-1234-1234-1234-123456789abc';return ok({revision:m.posterRevision});}
+      if(method==='GET')return route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jpL8AAAAASUVORK5CYII=','base64')});
     }
     if(path.startsWith('/movies/admin/'))return ok(movies.find(m=>m._id===path.split('/').at(-1)));
     if(path==='/movies'&&method==='POST'){const m={...body,_id:'movie-2'};movies.push(m);return ok(m,201);}
@@ -99,7 +104,8 @@ test('movie creates draft, edits and publishes, then archives with confirmation'
   await page.getByRole('button',{name:'Add movie'}).click();
   await dialog(page).getByLabel('Movie title').fill('Disposable movie');
   await dialog(page).getByLabel('Description').fill('Fictional test film');
-  await dialog(page).getByLabel('Genres (comma separated)').fill('Drama, Action');
+  await dialog(page).getByRole('checkbox',{name:'Drama',exact:true}).check();
+  await dialog(page).getByRole('checkbox',{name:'Action',exact:true}).check();
   await dialog(page).getByLabel('Rental price (₦)').fill('1500.25');
   await dialog(page).getByRole('button',{name:'Create movie'}).click();
   await expect(page.getByText('Disposable movie',{exact:true})).toBeVisible();
@@ -132,7 +138,7 @@ test('movie validation blocks invalid decimal and list errors can retry',async({
   await page.getByRole('button',{name:'Add movie'}).click();
   await dialog(page).getByLabel('Movie title').fill('Invalid movie');
   await dialog(page).getByLabel('Description').fill('Test');
-  await dialog(page).getByLabel('Genres (comma separated)').fill('Drama');
+  await dialog(page).getByRole('checkbox',{name:'Drama',exact:true}).check();
   await dialog(page).getByLabel('Rental price (₦)').fill('1.001');
   await dialog(page).getByRole('button',{name:'Create movie'}).click();
   await expect(dialog(page).getByRole('alert')).toContainText('two decimal places');
@@ -249,4 +255,21 @@ test('server pagination navigates transaction pages and disables next at the end
   expect(m.requests.some(r=>r.path==='/admin/transactions'&&r.params.page==='2')).toBe(true);
   await page.getByRole('button',{name:'Previous'}).click();
   await expect(page.getByText('PAGE-REF-1',{exact:true})).toBeVisible();
+});
+
+test('administrator adds movie with multiple genres, uploaded poster and trailer link',async({page})=>{
+  const m=await mock(page);await login(page);await navigate(page,'Movies');
+  await page.getByRole('button',{name:'Add movie'}).click();
+  await dialog(page).getByLabel('Movie title').fill('Media Demo');
+  await dialog(page).getByLabel('Description').fill('A test movie.');
+  await dialog(page).getByRole('checkbox',{name:'Action',exact:true}).check();
+  await dialog(page).getByRole('checkbox',{name:'Drama',exact:true}).check();
+  await dialog(page).getByLabel('Trailer link (optional)').fill('https://youtu.be/abcdefghijk');
+  await dialog(page).getByLabel('Upload movie poster').setInputFiles({name:'poster.png',mimeType:'image/png',buffer:Buffer.from('mock')});
+  await dialog(page).getByRole('button',{name:'Create movie'}).click();
+  await expect(page.getByText('Media Demo',{exact:true})).toBeVisible();
+  const created=m.requests.find(r=>r.method==='POST'&&r.path==='/movies');
+  expect(created.body.genres).toEqual(['Action','Drama']);
+  expect(created.body.trailerUrl).toBe('https://youtu.be/abcdefghijk');
+  expect(m.requests.some(r=>r.method==='PUT'&&r.path==='/images/admin/movies/movie-2/poster')).toBeTruthy();
 });

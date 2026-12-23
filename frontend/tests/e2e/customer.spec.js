@@ -21,7 +21,7 @@ async function mock(page,options={}){
     if(path==='/auth/logout')return route.fulfill({json:{success:true}});
     if(path==='/auth/refresh')return ok({accessToken:'renewed',refreshToken:'renewed-refresh'});
     if(path==='/movies'){if(catalogueFails-->0)return bad(500,'Unavailable');return ok([{...movie,rentalPriceKobo:price},second,draft]);}
-    if(path==='/movies/movie-1'){detailReads++;return ok({...movie,rentalPriceKobo:price});}
+    if(path==='/movies/movie-1'){detailReads++;return ok({...movie,rentalPriceKobo:price,...(options.trailer?{trailerUrl:options.trailer}:{})});}
     if(path==='/movies/movie-2')return ok(second);
     if(path==='/movies/draft-1')return bad(404,'Movie not found');
     if(path==='/admin/dashboard')return ok({customers:{total:0},movies:{total:0},rentals:{total:0},wallets:{totalBalanceKobo:0},recentCustomers:[],recentTransactions:[]});
@@ -177,4 +177,12 @@ test('mobile catalogue, movie detail and checkout dialog fit viewport',async({pa
   await expect(page.getByRole('dialog')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   const bounds=await page.getByRole('dialog').boundingBox();expect(bounds.x).toBeGreaterThanOrEqual(0);expect(bounds.x+bounds.width).toBeLessThanOrEqual(390);
   if(process.env.SAVE_UI_SCREENSHOTS)await page.screenshot({path:'test-results/customer-mobile-checkout.png',fullPage:true});
+});
+
+test('movie trailer plays on details page without checkout',async({page})=>{
+  await page.route('https://www.youtube-nocookie.com/**',route=>route.fulfill({body:'<html><body>Trailer fixture</body></html>',contentType:'text/html'}));
+  const m=await mock(page,{trailer:'https://youtu.be/abcdefghijk'});await login(page);await movieDetails(page);
+  await page.getByRole('button',{name:'Play trailer'}).click();
+  await expect(page.locator('iframe[title="Beyond the Horizon trailer"]')).toHaveAttribute('src','https://www.youtube-nocookie.com/embed/abcdefghijk');
+  expect(m.writes).toHaveLength(0);
 });

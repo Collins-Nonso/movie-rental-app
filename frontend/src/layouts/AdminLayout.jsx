@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import Brand from '../components/Brand.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import { useAuth } from '../auth/AuthProvider.jsx';
-import { fullName, initials } from '../utils/format.js';
+import ProfileMenu from '../components/ProfileMenu.jsx';
 
 const navigation = [
   { path: '/admin/dashboard', label: 'Overview', Icon: LayoutDashboard },
@@ -72,10 +72,7 @@ export default function AdminLayout() {
           <span className="breadcrumb-root">Workspace</span><ChevronRight size={15} className="breadcrumb-arrow" />
           <span className="breadcrumb-current">{navigation.find(item => location.pathname === item.path)?.label || 'Overview'}</span>
         </div>
-        <div className="topbar-actions"><ThemeToggle/><Link to="/admin/account" className="user-chip">
-          <span className="avatar">{initials(user)}</span>
-          <span className="user-chip-text"><strong>{fullName(user)}</strong><small>Administrator</small></span>
-        </Link></div>
+        <div className="topbar-actions"><ThemeToggle/><ProfileMenu user={user} onLogout={logout} busy={busy}/></div>
       </header>
       <main className="main-content"><Outlet /></main>
     </div>

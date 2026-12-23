@@ -23,7 +23,7 @@ const router = express.Router();
 router.patch(
   "/me",
   authenticate,
-  authorize("customer"),
+  authorize("customer", "admin"),
   validate(updateProfileSchema),
   updateProfile
 );

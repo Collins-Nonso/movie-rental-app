@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import Brand from '../components/Brand.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import { useAuth } from '../auth/AuthProvider.jsx';
-import { fullName,initials } from '../utils/format.js';
+import ProfileMenu from '../components/ProfileMenu.jsx';
 const nav=[['/customer','Overview',LayoutDashboard],['/customer/movies','Movie catalogue',Film],
   ['/customer/rentals','My rentals',Ticket],['/customer/history','Watch history',History],['/customer/invoices','My invoices',ReceiptText],['/customer/wallet','Wallet',Wallet],['/customer/deposits','Deposits',CreditCard],['/customer/withdrawals','Withdrawals',ArrowUpRight],['/customer/account','My account',UserCircle]];
 export default function CustomerLayout(){
@@ -30,7 +30,7 @@ export default function CustomerLayout(){
     </aside>
     <div className="workspace-main">
       <header className="topbar"><div className="topbar-left"><button className="menu-toggle icon-button" aria-label="Open navigation" aria-expanded={open} onClick={()=>setOpen(true)}><Menu size={24}/></button><span className="breadcrumb-root">My workspace</span><ChevronRight size={15} className="breadcrumb-arrow"/><span className="breadcrumb-current">{current?.[1]||'Overview'}</span></div>
-        <div className="topbar-actions"><ThemeToggle/><Link to="/customer/account" className="user-chip" aria-label="Open account"><span className="avatar">{initials(user)}</span><span className="user-chip-text"><strong>{fullName(user)}</strong><small>Customer</small></span></Link></div></header>
+        <div className="topbar-actions"><ThemeToggle/><ProfileMenu user={user} onLogout={logout} busy={busy}/></div></header>
       <main className="main-content"><Outlet/></main>
     </div>
   </div>;

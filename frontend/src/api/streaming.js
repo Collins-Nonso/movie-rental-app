@@ -1,3 +1,4 @@
+import {videoFormat,VIDEO_TYPES} from '../utils/media.js';
 import { api,responseData } from './client.js';
 const id = value => {
   if (!/^[a-f0-9]{24}$/i.test(value || '')) throw new Error('Invalid record ID.');
@@ -10,10 +11,10 @@ export function playbackUrl(rentalId) {
   return '/api/v1/streaming/rentals/'+id(rentalId)+'/video';
 }
 export const mediaStatus = (movieId,signal) => api.get('/streaming/admin/movies/'+id(movieId)+'/media',{signal}).then(responseData);
-export const uploadMedia = (movieId,file,revision,onUploadProgress,signal,version) =>
+export const uploadMedia = (movieId,file,revision,onUploadProgress,signal,version,quality="original",transcode=false) =>
   api.put('/streaming/admin/movies/'+id(movieId)+'/media',file,{
-    headers:{'Content-Type':'video/mp4','X-Media-Revision':revision || 'none'},
-    timeout:300000,onUploadProgress,signal,_sessionVersion:version,_noAutoRetry:true
+    headers:{'Content-Type':VIDEO_TYPES[videoFormat(file.name)]||'application/octet-stream','X-Video-Format':videoFormat(file.name),'X-Video-Quality':quality,'X-Video-Transcode':String(transcode),'X-Media-Revision':revision || 'none'},
+    timeout:35*60*1000,onUploadProgress,signal,_sessionVersion:version,_noAutoRetry:true
   }).then(responseData);
 export const playbackAccess = (rentalId,signal,version) =>
   api.get('/streaming/rentals/'+id(rentalId)+'/access',{signal,_sessionVersion:version}).then(responseData);

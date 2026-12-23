@@ -7,17 +7,23 @@ async function mock(page,{failPatch=false,malformedDocument=false,pending=false,
   let current=null;const calls=[];
   await page.route('**/api/v1/**',async route=>{
     const req=route.request(),path=new URL(req.url()).pathname.replace('/api/v1',''),method=req.method();
-    const body=req.postData()?req.postDataJSON():undefined;
+    const body=req.postData()&&req.headers()['content-type']?.includes('application/json')?req.postDataJSON():undefined;
     calls.push({path,method,body});
     const ok=data=>route.fulfill({json:{success:true,data}});
     const fail=(status,message)=>route.fulfill({status,json:{success:false,message}});
     if(path==='/auth/login'){current={...(body.email===admin.email?admin:customer)};return ok({accessToken:'access',refreshToken:'refresh',user:current});}
     if(path==='/auth/me')return current?ok(current):fail(401,'Session ended');
     if(path==='/users/me'&&method==='PATCH'){
-      if(current?.role!=='customer')return fail(403,'Customer only');
+      if(!current)return fail(401,'Session ended');
       if(failPatch)return fail(500,'Unavailable');
       current={...current,...body};return ok({firstName:current.firstName});
     }
+    if(path==='/images/me/avatar'&&method==='PUT'){current={...current,avatarRevision:'12345678-1234-1234-1234-123456789abc'};return ok({revision:current.avatarRevision});}
+    if(path==='/images/me/avatar'&&method==='GET')return route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jpL8AAAAASUVORK5CYII=','base64')});
+    if(path==='/account/email/status')return ok({enabled:true});
+    if(path==='/account/email/request')return ok({expiresAt:new Date(Date.now()+900000).toISOString()});
+    if(path==='/account/email/verify'){current={...current,email:'verified@example.test'};return ok({email:current.email});}
+    if(path==='/auth/logout'){current=null;return route.fulfill({json:{success:true}});}
     if(path==='/auth/logout-all'){
       if(failLogout)return fail(503,'Unavailable');
       current=null;return route.fulfill({json:{success:true,message:'All sessions revoked'}});
@@ -57,7 +63,7 @@ test('customer edits only allowed profile fields and refreshes header identity',
   await page.getByLabel('First name',{exact:true}).fill('Updated');
   await page.getByRole('button',{name:'Save changes'}).click();
   await expect(page.getByRole('status').filter({hasText:'Profile updated successfully'})).toBeVisible();
-  await expect(page.getByRole('link',{name:'Open account'})).toContainText('Updated Morgan');
+  await expect(page.getByRole('button',{name:'Open account'})).toContainText('Updated Morgan');
   expect(calls.filter(c=>c.path==='/users/me')).toEqual([{path:'/users/me',method:'PATCH',body:{firstName:'Updated'}}]);
 });
 test('invalid profile and canceled edit do not send PATCH',async({page})=>{
@@ -135,4 +141,33 @@ test('account and document layouts stay within a mobile viewport',async({page})=
   await document(page);
   await expect(page.getByRole('article')).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+});
+
+test('profile dropdown supports account settings, avatar upload and logout',async({page})=>{
+  const calls=await mock(page);await login(page);
+  await page.getByRole('button',{name:'Open account'}).click();
+  await expect(page.getByRole('link',{name:'Account settings'})).toBeVisible();
+  await page.getByRole('link',{name:'Account settings'}).click();
+  await page.getByLabel('Choose profile photo').setInputFiles({name:'avatar.png',mimeType:'image/png',buffer:Buffer.from('mock PNG')});
+  await page.getByRole('button',{name:'Upload photo'}).click();
+  await expect(page.getByRole('status').filter({hasText:'Profile photo updated.'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Open account'}).locator('img')).toHaveCount(1);
+  expect(calls.some(c=>c.path==='/images/me/avatar'&&c.method==='PUT')).toBeTruthy();
+  await page.getByRole('button',{name:'Open account'}).click();
+  await page.getByRole('button',{name:'Logout',exact:true}).click();
+  await expect(page).toHaveURL(/\/login$/);
+});
+test('email change requires separate verification before updating account',async({page})=>{
+  const calls=await mock(page);await login(page);await account(page);
+  await page.getByRole('button',{name:'Change email',exact:true}).click();
+  await page.getByLabel('New email address').fill('verified@example.test');
+  await page.getByLabel('Current password').fill('DevelopmentTest123!');
+  await page.getByRole('button',{name:'Send verification code'}).click();
+  await expect(page.getByText(/Your current email has not changed/)).toBeVisible();
+  await page.getByLabel('Verification code').fill('a'.repeat(32));
+  await page.getByRole('button',{name:'Verify and change email'}).click();
+  await expect(page.getByRole('status').filter({hasText:'Email address verified and updated.'})).toBeVisible();
+  await expect(page.getByText('verified@example.test',{exact:true})).toBeVisible();
+  expect(calls.some(c=>c.path==='/account/email/request'&&c.body.email==='verified@example.test')).toBeTruthy();
+  expect(calls.some(c=>c.path==='/account/email/verify'&&c.body.code==='a'.repeat(32))).toBeTruthy();
 });

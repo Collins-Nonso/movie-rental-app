@@ -11,6 +11,7 @@ const {authenticate}=require('../middleware/authMiddleware');
 const {authorize}=require('../middleware/roleMiddleware');
 const jwt=require('../config/jwt');
 const {MAX_BYTES,TICKET_MS,ID,REVISION,MediaError,mediaPath,parseRange,signTicket,readTicket,rentalActive,validateProgress,receiveMp4}=require('../services/media/core');
+const {receiveVideo}=require("../services/media/conversion");
 const router=express.Router();
 const admin=[authenticate,authorize('admin')], customer=[authenticate,authorize('customer')];
 const uploads=new Set();
@@ -70,7 +71,13 @@ router.put('/admin/movies/:id/media',...admin,async(req,res)=>{
     const previous=await MovieMedia.findById(id).lean();
     const expected=req.get('X-Media-Revision')||'none';
     if(expected!==(previous?.revision||'none')) throw new MediaError(409,'Media changed. Refresh before uploading again');
-    const uploaded=await receiveMp4(req);
+    const abort=new AbortController();
+    const cancel=()=>{if(!res.writableEnded)abort.abort();};
+    res.once("close",cancel);
+    let uploaded;
+    try {uploaded=await receiveVideo(req,undefined,undefined,abort.signal);}
+    finally {res.removeListener("close",cancel);}
+    if(abort.signal.aborted)throw new MediaError(400,"Upload interrupted");
     // An upload can take minutes: recheck authorization and movie before committing metadata.
     const [stillAdmin,session]=await Promise.all([
       User.exists({_id:req.user._id,isActive:true,role:'admin'}),

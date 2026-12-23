@@ -1,5 +1,6 @@
 
 const Joi = require("joi");
+const {trailerSource}=require("../services/media/trailer");
 
 // Validation schema for creating a movie.
 const createMovieSchema = Joi.object({
@@ -37,6 +38,8 @@ const createMovieSchema = Joi.object({
     .uri({ scheme: ["http", "https"] })
     .allow(null)
     .default(null),
+
+  trailerUrl: Joi.string().trim().max(1000).custom((value, helpers)=>trailerSource(value)?value:helpers.error("any.invalid")).allow(null).default(null),
 
   rentalPriceKobo: Joi.number()
     .integer()

@@ -1,3 +1,4 @@
+import {genreList,trailerSource} from './media.js';
 // Parse naira as decimal digits, without floating-point currency arithmetic.
 export function nairaToKobo(input) {
   const value = String(input).trim();
@@ -30,14 +31,14 @@ export function listEnvelope(envelope, page = 1, limit = 10) {
 }
 export const emptyMovie = {
   title:'', description:'', genres:'', releaseYear:String(new Date().getFullYear()),
-  durationMinutes:'90', language:'English', posterUrl:'', price:'0.00',
+  durationMinutes:'90', language:'English', posterUrl:'', trailerUrl:'', price:'0.00',
   rentalDurationHours:'48', isAvailable:true, isPublished:false,
 };
 export function movieForm(record) {
   return {title: record.title ?? '', description:record.description ?? '',
     genres:Array.isArray(record.genres) ? record.genres.join(', ') : '',
     releaseYear:String(record.releaseYear ?? ''), durationMinutes:String(record.durationMinutes ?? ''),
-    language:record.language ?? 'English', posterUrl:record.posterUrl ?? '',
+    language:record.language ?? 'English', posterUrl:record.posterUrl ?? '', trailerUrl:record.trailerUrl ?? '',
     price:koboToInput(record.rentalPriceKobo), rentalDurationHours:String(record.rentalDurationHours ?? ''),
     isAvailable:record.isAvailable === true, isPublished:record.isPublished === true};
 }
@@ -48,7 +49,7 @@ function positiveInt(value, name, min=1) {
 }
 export function moviePayload(form, existing = null) {
   const title = form.title.trim(), description = form.description.trim(), language = form.language.trim();
-  const genres = [...new Set(form.genres.split(',').map(v=>v.trim()).filter(Boolean))];
+  const genres = genreList(form.genres);
   if (!title || !description || !genres.length || !language) throw new Error('Title, description, genres and language are required.');
   const posterUrl = form.posterUrl.trim();
   if (posterUrl) {
@@ -56,13 +57,16 @@ export function moviePayload(form, existing = null) {
     try {url = new URL(posterUrl);} catch {throw new Error('Enter a valid poster URL.');}
     if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Poster URL must use HTTP or HTTPS.');
   }
+  const trailerUrl=String(form.trailerUrl||'').trim();
+  if(trailerUrl&&!trailerSource(trailerUrl))throw new Error('Enter a supported HTTPS YouTube, Vimeo, MP4 or WebM trailer link.');
   return {title, description, genres, language,
     releaseYear:positiveInt(form.releaseYear,'Release year',1888),
     durationMinutes:positiveInt(form.durationMinutes,'Duration'),
     rentalPriceKobo:nairaToKobo(form.price),
     rentalDurationHours:positiveInt(form.rentalDurationHours,'Rental duration'),
     isAvailable:form.isAvailable === true, isPublished:form.isPublished === true,
-    ...(posterUrl ? {posterUrl} : existing?.posterUrl ? {posterUrl:null} : {})};
+    ...(posterUrl ? {posterUrl} : existing?.posterUrl ? {posterUrl:null} : {}),
+    ...(trailerUrl ? {trailerUrl} : existing?.trailerUrl ? {trailerUrl:null} : {})};
 }
 export function movieMatches(movie, search, filter) {
   const q = search.trim().toLowerCase();

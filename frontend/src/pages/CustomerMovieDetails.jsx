@@ -8,6 +8,7 @@ import { checkoutRental,movieById,walletBalance } from '../api/customer.js';
 import { errorMessage } from '../api/client.js';
 import { useAdminQuery } from '../hooks/useAdminQuery.js';
 import { Dialog,Details,QueryContent } from '../components/AdminTools.jsx';
+import MovieTrailer from '../components/MovieTrailer.jsx';
 import { Poster } from '../components/CustomerMovies.jsx';
 import { ErrorPanel,StatusBadge } from '../components/Status.jsx';
 import { formatKobo } from '../utils/format.js';
@@ -69,7 +70,7 @@ function MovieDetails({id,userId}){
     {error&&<ErrorPanel message={error}/>}
     {retry&&<div className="action-warning"><ShieldCheck size={22}/><div><strong>Previous checkout needs confirmation</strong><p>Check your rental history first. If needed, explicitly retry using the same reference. A retry may complete the original purchase if it was not processed. Reference: <span className="wrap-id">{stored.attempt.checkoutReference}</span></p><Link className="customer-textlink" to="/customer/rentals">Open rental history</Link></div></div>}
     <QueryContent query={movieQuery}>{m=>!publicMovie(m)?<div className="panel empty-panel">This movie is not currently available.</div>:<div className="customer-detail-grid">
-      <section className="panel movie-detail"><Poster movie={m} large/><div className="movie-detail-content"><div className="movie-meta">{(m.genres||[]).join(' · ')}</div><h1>{m.title}</h1><div className="movie-meta">{m.releaseYear??'—'} · {m.durationMinutes??'—'} min · {m.language||'—'}</div><p className="movie-description">{m.description||'No description available.'}</p><div className="movie-rental-duration"><Clock size={18}/>{m.rentalDurationHours??'—'} hours rental access</div></div></section>
+      <section className="panel movie-detail"><Poster movie={m} large/><div className="movie-detail-content"><div className="movie-meta">{(m.genres||[]).join(' · ')}</div><h1>{m.title}</h1><div className="movie-meta">{m.releaseYear??'—'} · {m.durationMinutes??'—'} min · {m.language||'—'}</div><p className="movie-description">{m.description||'No description available.'}</p><div className="movie-rental-duration"><Clock size={18}/>{m.rentalDurationHours??'—'} hours rental access</div><MovieTrailer key={m.trailerUrl||'none'} url={m.trailerUrl} title={m.title}/></div></section>
       <section className="panel checkout-panel"><div className="panel-heading"><h2>Rent this movie</h2><Ticket size={22} className="customer-accent"/></div><span className="metric-detail">Rental price</span><strong className="checkout-price">{formatKobo(m.rentalPriceKobo)}</strong>
         <QueryContent query={wallet}>{w=><><div className="checkout-balance"><Wallet size={19}/><span>Wallet balance</span><strong>{formatKobo(w.balanceKobo)}</strong></div><StatusBadge status={w.status}/>{!canCheckout(m,w)&&!retry&&<p className="checkout-notice">{w.status!=='active'?'Your wallet is not active.':'Insufficient wallet balance or invalid rental pricing.'}</p>}</>}</QueryContent>
         {retry&&!attemptMatches(stored.attempt,m)&&<ErrorPanel message="The quote changed. Do not start another purchase; review your rental history or contact support with your saved reference."/>}

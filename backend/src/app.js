@@ -89,6 +89,8 @@ if (process.env.NODE_ENV === "development") {
 app.use("/api/v1/admin", adminRoutes);
 
 app.use("/api/v1/streaming", streamingRoutes);
+app.use("/api/v1/images", require("./routes/imageRoutes"));
+app.use("/api/v1/account/email", require("./routes/emailChangeRoutes"));
 
 // Handle unknown routes
 app.use((req, res) => {

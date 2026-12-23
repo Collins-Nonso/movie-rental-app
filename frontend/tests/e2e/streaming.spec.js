@@ -42,7 +42,7 @@ test('admin uploads a private raw MP4 with explicit replacement confirmation',as
   await page.getByRole('link',{name:'Movies',exact:true}).click();
   await page.getByRole('link',{name:'Manage video for Streaming Demo'}).click();
   await expect(page.getByText('Video uploaded',{exact:true})).toBeVisible();
-  await page.getByLabel('MP4 video file').setInputFiles({name:'fixture.mp4',mimeType:'video/mp4',buffer:Buffer.from('mock')});
+  await page.getByLabel('Movie video file').setInputFiles({name:'fixture.mp4',mimeType:'video/mp4',buffer:Buffer.from('mock')});
   await expect(page.getByRole('button',{name:'Replace video'})).toBeDisabled();
   await page.getByLabel(/Replace the current movie/).check();
   await page.getByRole('button',{name:'Replace video'}).click();
@@ -68,4 +68,14 @@ test('denied rental never renders a video element',async({page})=>{
   await page.getByRole('link',{name:'Watch movie'}).click();
   await expect(page.getByRole('alert')).toContainText('Rental access is not active');
   await expect(page.locator('video')).toHaveCount(0);
+});
+test('admin selects AVI and full-HD conversion options',async({page})=>{
+  const reqs=await mock(page);await login(page,'admin');
+  await page.getByRole('link',{name:'Movies',exact:true}).click();
+  await page.getByRole('link',{name:'Manage video for Streaming Demo'}).click();
+  await page.getByLabel('Movie video file').setInputFiles({name:'fixture.avi',mimeType:'video/x-msvideo',buffer:Buffer.from('mock')});
+  await page.getByLabel('Output resolution').selectOption('1080');
+  await page.getByRole('button',{name:'Upload video'}).click();
+  await expect(page.getByText('Video uploaded',{exact:true})).toBeVisible();
+  await expect.poll(()=>reqs.some(r=>r.method==='PUT'&&r.headers['x-video-format']==='avi'&&r.headers['x-video-quality']==='1080')).toBeTruthy();
 });

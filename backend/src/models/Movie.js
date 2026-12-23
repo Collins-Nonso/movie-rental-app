@@ -57,6 +57,11 @@ const movieSchema = new mongoose.Schema(
       default: null,
     },
 
+    trailerUrl: { type: String, default: null, maxlength: 1000 },
+    posterRevision: { type: String, default: null },
+    posterImage: { type: Buffer, select: false },
+    posterMime: { type: String, select: false },
+
     rentalPriceKobo: {
       type: Number,
       required: true,

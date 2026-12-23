@@ -4,7 +4,9 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../auth/AuthProvider.jsx';
 import { api, errorMessage, responseData } from '../api/client.js';
 import { clearSession, getSession, updateUser } from '../auth/session.js';
-import { fullName, initials, label, formatDate } from '../utils/format.js';
+import UserAvatar from '../components/UserAvatar.jsx';
+import AccountExtras from '../components/AccountExtras.jsx';
+import { fullName, label, formatDate } from '../utils/format.js';
 import { ErrorPanel, StatusBadge } from '../components/Status.jsx';
 import { Dialog } from '../components/AdminTools.jsx';
 import { profileFields, profilePatch, sameAccount } from '../utils/account.js';
@@ -37,7 +39,7 @@ export default function AccountPage() {
   }
   async function save(event){
     event.preventDefault();
-    if(lock.current||!customer||!confirmed||!baseline)return;
+    if(lock.current||!confirmed||!baseline)return;
     let body;
     try{body=profilePatch(form,baseline);}catch(e){setError(e.message);return;}
     const current=getSession();
@@ -88,20 +90,20 @@ export default function AccountPage() {
     {Icon:ShieldCheck,label:'Role',value:label(user?.role)}
   ];
   return <div className="account-page account-management">
-    <div className="page-heading"><div><h1>My account</h1><p>{customer?'Manage your profile and account sessions.':'Your account information.'}</p></div>
+    <div className="page-heading"><div><h1>My account</h1><p>{customer?'Manage your profile and account sessions.':'Manage your administrator profile.'}</p></div>
       <button className="button secondary" disabled={loading||busy||editing} onClick={refresh}><RefreshCw size={16} className={loading?'animate-spin':''}/> Refresh</button>
     </div>
     {error&&<ErrorPanel message={error} retry={editing?undefined:refresh}/>}
     {notice&&<p className="account-success" role="status">{notice}</p>}
     <section className="panel account-card">
-      <div className="account-profile"><span className="avatar large-avatar">{initials(user)}</span>
+      <div className="account-profile"><UserAvatar user={user} large/>
         <div className="account-identity"><h2>{fullName(user)}</h2><p>Member since {formatDate(user?.createdAt)}</p></div>
         <StatusBadge status={user?.isActive===false?'suspended':'active'}/>
       </div>
       <div className="account-fields">{fields.map(({Icon,label:name,value})=><div key={name} className="account-field">
         <Icon size={20}/><div><small>{name}</small><strong>{value||'—'}</strong></div>
       </div>)}</div>
-      {customer&&!editing&&<div className="account-action"><button className="button primary" disabled={loading||busy||!confirmed} onClick={edit}><Pencil size={16}/> Edit profile</button></div>}
+      {!editing&&<div className="account-action"><button className="button primary" disabled={loading||busy||!confirmed} onClick={edit}><Pencil size={16}/> Edit profile</button></div>}
       {editing&&<form className="account-edit" onSubmit={save}>
         <h3>Edit personal information</h3>
         <div className="account-edit-grid">
@@ -114,6 +116,7 @@ export default function AccountPage() {
           <button className="button primary" type="submit" disabled={busy}><Save size={16}/>{busy?'Saving…':'Save changes'}</button></div>
       </form>}
     </section>
+    <AccountExtras disabled={loading||busy||editing||!confirmed} onRefresh={refresh}/>
     {customer&&<section className="panel account-card account-security">
       <div className="account-security-row"><span className="account-security-icon"><ShieldCheck size={23}/></span><div><h2>Account security</h2><p>Revoke your current session and all other signed-in sessions.</p></div></div>
       <button className="button danger" disabled={busy||editing} onClick={()=>setConfirm(true)}><LogOut size={16}/> Sign out all devices</button>
