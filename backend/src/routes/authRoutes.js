@@ -43,6 +43,9 @@ const authAttemptLimiter = rateLimit({
     }
 });
 
+// Session renewal has its own quota so legitimate active sessions do not consume
+// the sign-in and registration attempt budget.
+const refreshLimiter=rateLimit({windowMs:15*60*1000,limit:90,standardHeaders:'draft-7',legacyHeaders:false,message:{success:false,message:'Too many refresh attempts'}});
 // Public: Register a customer.
 router.post(
   "/register",
@@ -62,7 +65,7 @@ router.post(
 // Refresh-token authenticated endpoint.
 router.post(
   "/refresh",
-  authAttemptLimiter,
+  refreshLimiter,
   validate(refreshSchema),
   refresh
 );

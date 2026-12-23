@@ -32,6 +32,7 @@ const AdminRentals = lazy(() => import('./pages/AdminRentals.jsx'));
 const AdminDocument = lazy(() => import('./pages/AdminDocument.jsx'));
 const AdminInvoices = lazy(() => import('./pages/AdminInvoices.jsx'));
 const AdminReports = lazy(() => import('./pages/AdminReports.jsx'));
+const AdminSystemHealth=lazy(()=>import("./pages/AdminSystemHealth.jsx"));
 const AdminSettings=lazy(()=>import('./pages/AdminSettings.jsx'));
 const AdminAnnouncements=lazy(()=>import('./pages/AdminAnnouncements.jsx'));
 const AdminReviews=lazy(()=>import('./pages/AdminReviews.jsx'));
@@ -59,6 +60,7 @@ export default function App() {
         <Route path="rentals" element={<Suspense fallback={<Loading/>}><AdminRentals/></Suspense>} />
         <Route path="invoices" element={<Suspense fallback={<Loading/>}><AdminInvoices/></Suspense>} />
         <Route path="reports" element={<Suspense fallback={<Loading/>}><AdminReports/></Suspense>} />
+        <Route path="system-health" element={<Suspense fallback={<Loading/>}><AdminSystemHealth/></Suspense>} />
         <Route path="settings" element={<Suspense fallback={<Loading/>}><AdminSettings/></Suspense>} />
         <Route path="announcements" element={<Suspense fallback={<Loading/>}><AdminAnnouncements/></Suspense>} />
         <Route path="reviews" element={<Suspense fallback={<Loading/>}><AdminReviews/></Suspense>} />

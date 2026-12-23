@@ -777,3 +777,9 @@ h1,h2,p { margin: 0; }
 .ops-faq summary{cursor:pointer;font-weight:650}
 .ops-faq p{margin-top:.7rem}
 @media(max-width:560px){.ops-columns{grid-template-columns:1fr}.ops-bubble{max-width:100%}}
+
+.ops-health-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:1rem}
+.ops-health-card{display:grid;gap:.5rem;min-width:0;padding:1rem;overflow-wrap:anywhere}
+.ops-health-card svg{color:#0d9488}
+.ops-health-card p,.ops-health-card small{color:var(--muted)}
+.ops-health-card strong{font-size:clamp(1.2rem,2.5vw,1.7rem)}

@@ -1,0 +1,15 @@
+*
+!package.json
+!package-lock.json
+!src/
+!src/**
+src/tests/
+src/tests/**
+src/scripts/testOpayPayout.js
+**/.env*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/secrets/
+**/private-media/

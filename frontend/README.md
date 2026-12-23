@@ -385,3 +385,12 @@ Expected 58 unit tests and 71 browser tests. The build and unit tests passed in 
 - **Help centre / Support tickets**: customer FAQ, private categorized tickets, two-way replies, administrator queue and resolve/reopen actions. Replies use revision checks, and resolved tickets reject new replies until reopened. A conversation is limited to 50 messages. New-ticket admission also checks the number of open tickets; this is not a distributed rate limiter.
 - Only the latest settings/moderation/status actor and reason are stored on records; this update does not integrate those actions into the existing central audit log. Announcements are in-app only. Review text and ticket messages remain user-generated content; support retention, reporting/escalation, notification delivery and production abuse controls require further work.
 - Run `powershell -NoProfile -ExecutionPolicy Bypass -File .\frontend\scripts\Test-Lessons64-66.ps1 -Integration -Regression` from the repository root. It invokes the existing suites. Use only an isolated test database.
+
+## Lessons 67–69 — Runtime security, monitoring and staging
+
+- The API restricts browser origins, applies IP and account quotas, issues request IDs and logs only bounded request metadata. Authentication and session renewal have separate quotas.
+- Administrators can open **System health** to see process-local request counts, failure classes, latency and MongoDB readiness. `GET /api/v1/health` is liveness; `GET /api/v1/ready` checks database readiness and returns 503 if unavailable.
+- Development defaults still use localhost and the existing Windows DNS workaround. Set `MOVIE_SHOP_DEV_ORIGINS` to comma-separated exact additional development origins if needed.
+- Run from the repository root: `powershell -NoProfile -ExecutionPolicy Bypass -File .\frontend\scripts\Test-Lessons67-69.ps1 -Integration -Regression`. Integration checks require the existing isolated `backend/.env.test`. Production npm audit may halt the command if review is needed.
+- Local Docker staging uses an isolated Atlas database, its own access secret, private media volume, and Nginx at `http://localhost:8080`. Follow the package's INSTALL.md. Never use a development or live database or OPay credentials. This release deliberately disables OPay and external email in staging. The Compose secrets are mounted files, not encrypted host storage.
+- In-memory quotas and metrics are single-process only. This is a local staging milestone, not public production rollout, and is not a full penetration/security audit.

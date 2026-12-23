@@ -5,8 +5,9 @@ const Settings=require('../models/AppSetting'),Announcement=require('../models/A
 const {key,readSettings}=require('../services/operations/settings');
 const c=require('../services/operations/core');
 const router=express.Router();
+const {accountWriteLimiter}=require('../services/runtime/rateLimits');
 const admin=authorize('admin'),customer=authorize('customer');
-router.use(authenticate,(req,res,next)=>{res.set('Cache-Control','no-store');next();});
+router.use(authenticate,accountWriteLimiter(),(req,res,next)=>{res.set('Cache-Control','no-store');next();});
 const ok=(res,data,status=200)=>res.status(status).json({success:true,data});
 const fail=(res,status,message)=>res.status(status).json({success:false,message});
 const wrap=fn=>async(req,res)=>{try{await fn(req,res);}catch(err){console.error('Operations request failed:',err.name);fail(res,500,'Unable to complete request');}};
