@@ -76,7 +76,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: verify
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 40
+    timeout-minutes: 55
     permissions:
       contents: read
       packages: write
@@ -96,7 +96,7 @@ jobs:
         run: |
           docker build --pull --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t movie-shop-backend:ci ./backend
           docker build --pull --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t movie-shop-web:ci ./frontend
-          printf "FROM caddy:2-alpine\n" | docker build --pull --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t movie-shop-edge:ci -
+          docker build --pull --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t movie-shop-edge:ci ./deploy/cloud/edge
           mkdir -p scans
       - name: Scan backend
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
@@ -149,6 +149,8 @@ jobs:
           retention-days: 7
       - name: Enforce release gate
         run: python3 scripts/ci/scan-gate.py scans/backend.json scans/web.json scans/edge.json
+      - name: Test final runtime images (offline)
+        run: python3 scripts/ci/test-images.py
       - name: Publish scanned images by commit
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
