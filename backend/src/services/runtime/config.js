@@ -22,13 +22,13 @@ function runtimeConfig(env=process.env){
   if(env.NODE_ENV&&!['development','test','production'].includes(env.NODE_ENV))throw new Error('Invalid NODE_ENV');
   const production=env.NODE_ENV==='production',test=env.NODE_ENV==='test';
   const mode=env.MOVIE_SHOP_DEPLOYMENT_MODE||(production?'':'development');
-  if(!production&&['local-staging','production'].includes(mode))throw new Error('Deployment mode requires NODE_ENV=production');
-  if(production&&!['local-staging','production'].includes(mode))throw new Error('Production deployment mode must be explicitly configured');
+  if(!production&&['local-staging','cloud-demo','production'].includes(mode))throw new Error('Deployment mode requires NODE_ENV=production');
+  if(production&&!['local-staging','cloud-demo','production'].includes(mode))throw new Error('Production deployment mode must be explicitly configured');
   const configured=env.MOVIE_SHOP_APP_ORIGIN?origin(env.MOVIE_SHOP_APP_ORIGIN):null;
   if(production){
     if(!configured)throw new Error('MOVIE_SHOP_APP_ORIGIN required');
     const parsed=new URL(configured);
-    if(mode==='production'&&(parsed.protocol!=='https:'||loopback.has(parsed.hostname)))throw new Error('Public production requires a non-loopback HTTPS origin');
+    if(['production','cloud-demo'].includes(mode)&&(parsed.protocol!=='https:'||loopback.has(parsed.hostname)))throw new Error('Public production requires a non-loopback HTTPS origin');
     if(mode==='local-staging'&&!loopback.has(parsed.hostname))throw new Error('Local staging requires a loopback origin');
     if(!env.MONGODB_URI||!/^mongodb\+srv:\/\//.test(env.MONGODB_URI))throw new Error('An Atlas mongodb+srv connection secret is required');
     const options=new URLSearchParams(env.MONGODB_URI.split('?').slice(1).join('?'));
@@ -41,10 +41,12 @@ function runtimeConfig(env=process.env){
     // Payment launch is a separate approval/test milestone. Never connect a live
     // or sandbox merchant from this deployment profile.
     if(env.OPAY_ENABLED==='true'||env.OPAY_PAYOUT_ENABLED==='true'||env.PAYMENT_ENV==='production'||['OPAY_MERCHANT_ID','OPAY_SECRET_KEY','OPAY_PUBLIC_KEY','OPAY_PAYOUT_MERCHANT_ID','OPAY_PAYOUT_PRIVATE_KEY_PATH'].some(k=>Boolean(env[k]?.trim())))throw new Error('Payment credentials and live payment mode are not allowed in this deployment readiness release');
-    if(mode==='local-staging'&&env.RESEND_API_KEY)throw new Error('External email delivery is disabled for local staging');
+    if(mode==='cloud-demo'&&!/^mongodb\+srv:\/\/[^/]+\/movie_shop_cloud_demo(?:_[a-z0-9_]+)?(?:\?|$)/.test(env.MONGODB_URI))throw new Error('Cloud demo URI must select an isolated movie_shop_cloud_demo database');
+    if(['local-staging','cloud-demo'].includes(mode)&&env.RESEND_API_KEY)throw new Error('External email delivery is disabled for preview deployments');
   }
   const trust=env.MOVIE_SHOP_TRUST_PROXY_HOPS||'0';
   if(!['0','1'].includes(trust))throw new Error('Trust proxy hops must be 0 or 1');
+  if(mode==='cloud-demo'&&trust!=='1')throw new Error('Cloud demo requires the single trusted edge proxy');
   const origins=new Set(production?[configured]:[...DEV_ORIGINS,...(configured?[configured]:[])]);
   if(!production&&env.MOVIE_SHOP_DEV_ORIGINS)for(const v of env.MOVIE_SHOP_DEV_ORIGINS.split(','))origins.add(origin(v));
   const port=Number(env.PORT||5000);

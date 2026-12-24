@@ -38,3 +38,15 @@ secrets/
 
 # Private uploaded movie files (never commit)
 /backend/private-media/
+
+
+# Movie Shop private files (Lessons 70-72)
+**/.env*
+!**/.env.example
+!**/.env.test.example
+!**/.env.production.example
+**/secrets/
+**/private-media/
+**/__pycache__/
+deploy/cloud/state/
+deploy/cloud/backups/

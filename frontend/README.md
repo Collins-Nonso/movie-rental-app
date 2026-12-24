@@ -394,3 +394,7 @@ Expected 58 unit tests and 71 browser tests. The build and unit tests passed in 
 - Run from the repository root: `powershell -NoProfile -ExecutionPolicy Bypass -File .\frontend\scripts\Test-Lessons67-69.ps1 -Integration -Regression`. Integration checks require the existing isolated `backend/.env.test`. Production npm audit may halt the command if review is needed.
 - Local Docker staging uses an isolated Atlas database, its own access secret, private media volume, and Nginx at `http://localhost:8080`. Follow the package's INSTALL.md. Never use a development or live database or OPay credentials. This release deliberately disables OPay and external email in staging. The Compose secrets are mounted files, not encrypted host storage.
 - In-memory quotas and metrics are single-process only. This is a local staging milestone, not public production rollout, and is not a full penetration/security audit.
+
+## Lessons 70–72 — CI and cloud preview
+
+See [cloud deployment and recovery](../deploy/cloud/README.md). Run `frontend/scripts/Test-Lessons70-72.ps1` for the new deployment tests and existing checks. The GitHub Actions workflow performs isolated CI and publishes scanned digest-pinned images; cloud preview uses Caddy HTTPS, a free Duck DNS hostname, one permitted public IPv4, a separate demo Atlas database, and an encrypted backup/restore drill. Payment and external email remain disabled in cloud preview.

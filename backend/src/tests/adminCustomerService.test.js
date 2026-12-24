@@ -1,9 +1,6 @@
 const dns = require("node:dns");
 
-dns.setServers([
-  "8.8.8.8",
-  "8.8.4.4",
-]);
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 require("dotenv").config();
 
@@ -19,21 +16,13 @@ const Session = require("../models/Session");
 const Transaction = require("../models/Transaction");
 const AdminAuditLog = require("../models/AdminAuditLog");
 
-const {
-  ensureCustomerWallet,
-} = require("../services/walletService");
+const { ensureCustomerWallet } = require("../services/walletService");
 
-const {
-  creditWallet,
-} = require("../services/transactionService");
+const { creditWallet } = require("../services/transactionService");
 
-const service = require(
-  "../services/admin/adminCustomerService"
-);
+const service = require("../services/admin/adminCustomerService");
 
-const dashboardService = require(
-  "../services/admin/adminDashboardService"
-);
+const dashboardService = require("../services/admin/adminDashboardService");
 
 let passed = 0;
 let adminId;
@@ -45,9 +34,7 @@ const pass = (message) => {
 };
 
 const createSession = async (userId) => {
-  const refreshToken = crypto
-    .randomBytes(32)
-    .toString("hex");
+  const refreshToken = crypto.randomBytes(32).toString("hex");
 
   return Session.create({
     user: userId,
@@ -57,9 +44,7 @@ const createSession = async (userId) => {
       .update(refreshToken)
       .digest("hex"),
 
-    expiresAt: new Date(
-      Date.now() + 3600000
-    ),
+    expiresAt: new Date(Date.now() + 3600000),
   });
 };
 
@@ -72,20 +57,26 @@ const run = async () => {
   ) {
     throw new Error(
       "Tests require development sandbox mode " +
-      "with external payments disabled"
+        "with external payments disabled",
     );
   }
 
   await connectDB();
 
   // Explicit database isolation check.
+  const expectedDatabase = process.env.TEST_DB_NAME;
+
+  const isTestDatabase =
+    /(?:^|[_-])test(?:$|[_-])/i.test(expectedDatabase || "") ||
+    (process.env.GITHUB_ACTIONS === "true" &&
+      expectedDatabase === "movie_shop_ci");
+
   if (
-    mongoose.connection.name !==
-    "movie_rental_test"
+    !expectedDatabase ||
+    !isTestDatabase ||
+    mongoose.connection.name !== expectedDatabase
   ) {
-    throw new Error(
-      "Tests require the isolated movie_rental_test database"
-    );
+    throw new Error("Isolated test database not confirmed");
   }
 
   await Promise.all([
@@ -133,16 +124,14 @@ const run = async () => {
 
   pass("Admin and customer test fixtures created");
 
-  const dashboard =
-    await dashboardService.getDashboard();
+  const dashboard = await dashboardService.getDashboard();
 
   assert.ok(dashboard.customers.total >= 1);
   assert.ok(dashboard.wallets.totalBalanceKobo >= 100000);
 
   pass("Dashboard statistics generated");
 
-  const growth =
-    await dashboardService.getCustomerGrowth(12);
+  const growth = await dashboardService.getCustomerGrowth(12);
 
   assert.equal(growth.growth.length, 12);
   assert.ok(growth.totalRegistrations >= 1);
@@ -155,28 +144,17 @@ const run = async () => {
 
   assert.equal(list.customers.length, 1);
 
-  assert.equal(
-    String(list.customers[0].id),
-    String(customerId)
-  );
+  assert.equal(String(list.customers[0].id), String(customerId));
 
   pass("Customer search successful");
 
-  assert.equal(
-    list.customers[0].password,
-    undefined
-  );
+  assert.equal(list.customers[0].password, undefined);
 
   pass("Password excluded from customer listing");
 
-  const details = await service.getCustomer(
-    customerId
-  );
+  const details = await service.getCustomer(customerId);
 
-  assert.equal(
-    details.wallet.balanceKobo,
-    100000
-  );
+  assert.equal(details.wallet.balanceKobo, 100000);
 
   assert.equal(details.password, undefined);
 
@@ -184,20 +162,21 @@ const run = async () => {
 
   await assert.rejects(
     () => service.getCustomer(adminId),
-    (error) => error.statusCode === 404
+    (error) => error.statusCode === 404,
   );
 
   pass("Admin excluded from customer details");
 
   await assert.rejects(
-    () => service.updateCustomerStatus({
-      adminId: customerId,
-      customerId,
-      isActive: false,
-      reason: "Unauthorized test",
-    }),
+    () =>
+      service.updateCustomerStatus({
+        adminId: customerId,
+        customerId,
+        isActive: false,
+        reason: "Unauthorized test",
+      }),
 
-    (error) => error.statusCode === 403
+    (error) => error.statusCode === 403,
   );
 
   pass("Non-admin service action rejected");
@@ -205,18 +184,14 @@ const run = async () => {
   await createSession(customerId);
   await createSession(customerId);
 
-  const suspended =
-    await service.updateCustomerStatus({
-      adminId,
-      customerId,
-      isActive: false,
-      reason: "Automated suspension test",
-    });
+  const suspended = await service.updateCustomerStatus({
+    adminId,
+    customerId,
+    isActive: false,
+    reason: "Automated suspension test",
+  });
 
-  assert.equal(
-    suspended.customer.isActive,
-    false
-  );
+  assert.equal(suspended.customer.isActive, false);
 
   assert.equal(suspended.changed, true);
 
@@ -224,12 +199,11 @@ const run = async () => {
 
   assert.equal(suspended.revokedSessions, 2);
 
-  const activeSessions =
-    await Session.countDocuments({
-      user: customerId,
-      revokedAt: null,
-      expiresAt: { $gt: new Date() },
-    });
+  const activeSessions = await Session.countDocuments({
+    user: customerId,
+    revokedAt: null,
+    expiresAt: { $gt: new Date() },
+  });
 
   assert.equal(activeSessions, 0);
 
@@ -243,51 +217,41 @@ const run = async () => {
 
   pass("Suspension preserved wallet balance");
 
-  const duplicate =
-    await service.updateCustomerStatus({
-      adminId,
-      customerId,
-      isActive: false,
-      reason: "Duplicate suspension test",
-    });
+  const duplicate = await service.updateCustomerStatus({
+    adminId,
+    customerId,
+    isActive: false,
+    reason: "Duplicate suspension test",
+  });
 
   assert.equal(duplicate.changed, false);
 
-  const suspensionLogs =
-    await AdminAuditLog.countDocuments({
-      targetId: customerId,
-      action: "CUSTOMER_SUSPENDED",
-    });
+  const suspensionLogs = await AdminAuditLog.countDocuments({
+    targetId: customerId,
+    action: "CUSTOMER_SUSPENDED",
+  });
 
   assert.equal(suspensionLogs, 1);
 
   pass("Duplicate suspension prevented");
 
-  const suspendedList =
-    await service.getCustomers({
-      search: customer.email,
-      status: "suspended",
-    });
+  const suspendedList = await service.getCustomers({
+    search: customer.email,
+    status: "suspended",
+  });
 
-  assert.equal(
-    suspendedList.customers.length,
-    1
-  );
+  assert.equal(suspendedList.customers.length, 1);
 
   pass("Suspended customer filter works");
 
-  const reactivated =
-    await service.updateCustomerStatus({
-      adminId,
-      customerId,
-      isActive: true,
-      reason: "Automated reactivation test",
-    });
+  const reactivated = await service.updateCustomerStatus({
+    adminId,
+    customerId,
+    isActive: true,
+    reason: "Automated reactivation test",
+  });
 
-  assert.equal(
-    reactivated.customer.isActive,
-    true
-  );
+  assert.equal(reactivated.customer.isActive, true);
 
   pass("Customer reactivated successfully");
 
@@ -297,19 +261,18 @@ const run = async () => {
       revokedAt: null,
     }),
 
-    0
+    0,
   );
 
   pass("Reactivation did not restore revoked sessions");
 
   await createSession(customerId);
 
-  const revoked =
-    await service.revokeCustomerSessions({
-      adminId,
-      customerId,
-      reason: "Automated session revocation test",
-    });
+  const revoked = await service.revokeCustomerSessions({
+    adminId,
+    customerId,
+    reason: "Automated session revocation test",
+  });
 
   assert.equal(revoked.revokedSessions, 1);
 
@@ -321,30 +284,25 @@ const run = async () => {
 
   assert.equal(logs.length, 3);
 
-  assert.ok(
-    logs.every(
-      (log) => String(log.admin) === String(adminId)
-    )
-  );
+  assert.ok(logs.every((log) => String(log.admin) === String(adminId)));
 
   pass("Administrative audit logs recorded");
 
   await assert.rejects(
-    () => service.updateCustomerStatus({
-      adminId,
-      customerId: adminId,
-      isActive: false,
-      reason: "Protected administrator test",
-    }),
+    () =>
+      service.updateCustomerStatus({
+        adminId,
+        customerId: adminId,
+        isActive: false,
+        reason: "Protected administrator test",
+      }),
 
-    (error) => error.statusCode === 404
+    (error) => error.statusCode === 404,
   );
 
   pass("Customer management cannot suspend administrators");
 
-  console.log(
-    `\nALL ${passed} ADMIN SERVICE TESTS PASSED!`
-  );
+  console.log(`\nALL ${passed} ADMIN SERVICE TESTS PASSED!`);
 };
 
 const cleanup = async () => {
@@ -387,10 +345,7 @@ const cleanup = async () => {
   try {
     await run();
   } catch (error) {
-    console.error(
-      "TEST FAILED:",
-      error.message
-    );
+    console.error("TEST FAILED:", error.message);
 
     process.exitCode = 1;
   } finally {

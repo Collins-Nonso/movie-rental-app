@@ -1,0 +1,83 @@
+name: movie-shop-cloud
+x-runtime: &runtime
+  restart: unless-stopped
+  read_only: true
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+services:
+  backend:
+    <<: *runtime
+    image: ${MOVIE_SHOP_BACKEND_IMAGE:?Run cloud.py prepare}
+    environment:
+      NODE_ENV: production
+      PORT: "5000"
+      MOVIE_SHOP_DEPLOYMENT_MODE: cloud-demo
+      MOVIE_SHOP_APP_ORIGIN: https://${MOVIE_SHOP_DOMAIN:?Set domain}
+      MOVIE_SHOP_TRUST_PROXY_HOPS: "1"
+      MONGODB_URI_FILE: /run/secrets/mongodb_uri
+      JWT_ACCESS_SECRET_FILE: /run/secrets/jwt_access_secret
+      PAYMENT_ENV: sandbox
+      OPAY_ENABLED: "false"
+      OPAY_PAYOUT_ENABLED: "false"
+    secrets: [mongodb_uri, jwt_access_secret]
+    volumes:
+      - private_media:/app/private-media
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    stop_grace_period: 40s
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:5000/api/v1/ready',{signal:AbortSignal.timeout(3000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 4
+      start_period: 90s
+  web:
+    <<: *runtime
+    image: ${MOVIE_SHOP_WEB_IMAGE:?Run cloud.py prepare}
+    depends_on:
+      backend:
+        condition: service_healthy
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD-SHELL","wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  edge:
+    <<: *runtime
+    image: ${MOVIE_SHOP_EDGE_IMAGE:?Run cloud.py prepare}
+    depends_on:
+      web:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    environment:
+      MOVIE_SHOP_DOMAIN: ${MOVIE_SHOP_DOMAIN:?Set domain}
+      MOVIE_SHOP_ACME_EMAIL: ${MOVIE_SHOP_ACME_EMAIL:?Set ACME email}
+      MOVIE_SHOP_ALLOWED_CIDR: ${MOVIE_SHOP_ALLOWED_CIDR:?Set your public IPv4/32}
+    ports:
+      - "0.0.0.0:80:80"
+      - "0.0.0.0:443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+secrets:
+  mongodb_uri:
+    file: ./secrets/mongodb-uri.txt
+  jwt_access_secret:
+    file: ./secrets/jwt-access-secret.txt
+volumes:
+  private_media:
+    name: movie-shop-cloud_private_media
+  caddy_data:
+  caddy_config:

@@ -42,3 +42,9 @@ test('central error mapping hides internal payload and parser input',()=>{
  assert.deepEqual(publicError({status:413,message:'raw'}),{status:413,message:'Request body too large'});
  assert.deepEqual(publicError({statusCode:409,message:'Record changed'}),{status:409,message:'Record changed'});
 });
+
+test('cloud demo requires HTTPS, isolated database, trusted edge, disabled payments and email',()=>{
+ const env={...staging,MOVIE_SHOP_DEPLOYMENT_MODE:'cloud-demo',MOVIE_SHOP_APP_ORIGIN:'https://demo.duckdns.org',MOVIE_SHOP_TRUST_PROXY_HOPS:'1',MONGODB_URI:'mongodb+srv://example.test/movie_shop_cloud_demo'};
+ assert.equal(runtimeConfig(env).mode,'cloud-demo');assert.deepEqual([...runtimeConfig(env).origins],['https://demo.duckdns.org']);
+ for(const override of [{NODE_ENV:'development'},{MOVIE_SHOP_APP_ORIGIN:'http://demo.duckdns.org'},{MOVIE_SHOP_APP_ORIGIN:'https://localhost'},{MOVIE_SHOP_TRUST_PROXY_HOPS:'0'},{MONGODB_URI:'mongodb+srv://example.test/movie_shop_staging'},{MONGODB_URI:env.MONGODB_URI+'?tls=false'},{OPAY_ENABLED:'true'},{OPAY_PAYOUT_ENABLED:'true'},{RESEND_API_KEY:'example'}])assert.throws(()=>runtimeConfig({...env,...override}));
+});

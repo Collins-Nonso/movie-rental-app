@@ -1,0 +1,36 @@
+{
+    admin off
+    email {$MOVIE_SHOP_ACME_EMAIL}
+    log {
+        level ERROR
+    }
+}
+
+{$MOVIE_SHOP_DOMAIN} {
+    header {
+        -Server
+        Strict-Transport-Security "max-age=86400"
+        X-Content-Type-Options nosniff
+        Referrer-Policy strict-origin-when-cross-origin
+    }
+    # Preview gate: direct client IP, never a user-supplied forwarded header.
+    @denied not remote_ip {$MOVIE_SHOP_ALLOWED_CIDR}
+    # route preserves the deny-before-proxy evaluation order.
+    route {
+        respond @denied "Private Movie Shop preview" 403
+        handle /api/* {
+            # Exactly one proxy between browser and Express. Caddy ignores incoming
+            # X-Forwarded-* by default when no trusted upstream proxies are configured.
+            reverse_proxy backend:5000 {
+                header_up -Forwarded
+                transport http {
+                    dial_timeout 5s
+                    response_header_timeout 35m
+                }
+            }
+        }
+        handle {
+            reverse_proxy web:8080
+        }
+    }
+}
